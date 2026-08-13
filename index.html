@@ -861,6 +861,62 @@ async function sbUp(path,file){
   return SB+'/storage/v1/object/public/fotos-atendimento/'+path;
 }
 
+// ══════════════════════════════════════════════════════════
+// ENVIO DE FOTOS — sempre tenta o Storage (bucket fotos-atendimento)
+// Converte base64 em arquivo quando o File original não existe
+// (caso das fotos que vieram da fila offline). Não engole erros.
+// ══════════════════════════════════════════════════════════
+function dataURLparaBlob(dataURL){
+  var partes=String(dataURL).split(',');
+  if(partes.length<2) return null;
+  var mime=(partes[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  var bin=atob(partes[1]);
+  var n=bin.length, u8=new Uint8Array(n);
+  while(n--) u8[n]=bin.charCodeAt(n);
+  return new Blob([u8],{type:mime});
+}
+
+// Retorna a URL pública (Storage) ou, em último caso, o próprio base64.
+// window._fotosFalhas acumula erros para avisar o usuário.
+async function enviarFotoStorage(atendimentoId, foto, ordem){
+  var origem = foto.file || null;
+  var prev   = foto.preview || foto.url || '';
+
+  // Já é uma URL http(s) do Storage → nada a fazer
+  if(/^https?:\/\//i.test(prev) && prev.indexOf(';base64,')===-1) return prev;
+
+  // Sem File (veio da fila offline) → reconstrói a partir do base64
+  if(!origem && prev.indexOf('data:')===0){
+    try{ origem = dataURLparaBlob(prev); }catch(e){ origem = null; }
+  }
+  if(!origem){
+    window._fotosFalhas=(window._fotosFalhas||0)+1;
+    console.warn('[foto] sem arquivo para enviar, ordem',ordem);
+    return prev;
+  }
+
+  var ext='jpg';
+  if(foto.file&&foto.file.name&&foto.file.name.indexOf('.')!==-1) ext=foto.file.name.split('.').pop().toLowerCase();
+  else if(origem.type==='image/png') ext='png';
+  else if(origem.type==='image/webp') ext='webp';
+
+  var caminho=atendimentoId+'/'+Date.now()+'-'+ordem+'.'+ext;
+  try{
+    return await sbUp(caminho, origem);
+  }catch(e){
+    window._fotosFalhas=(window._fotosFalhas||0)+1;
+    console.error('[foto] falha no upload:',e.message);
+    return prev;   // fallback: base64 no banco (funciona, mas pesa)
+  }
+}
+
+function avisarFalhasFoto(){
+  var n=window._fotosFalhas||0;
+  window._fotosFalhas=0;
+  if(n>0) toast(n+' foto'+(n>1?'s':'')+' não foi enviada ao armazenamento — verifique o bucket "fotos-atendimento"','warning',6000);
+}
+
+
 // ════════════════════════════════════════════════════════════
 // PRÉ-CACHE — cacheia TODAS as queries que o app usa
 // ════════════════════════════════════════════════════════════
@@ -1029,7 +1085,7 @@ async function sincronizarFila(){
         // Substitui checklist e fotos antigos pelos novos
         try{ await sbDelete('checklist_itens','?atendimento_id=eq.'+pkg.updateId); }catch(e2){}
         if(pkg.checklist&&pkg.checklist.length) await sbPost('checklist_itens',pkg.checklist.map(function(c){return Object.assign({},c,{atendimento_id:at.id});}));
-        if(pkg.fotos){for(var jj=0;jj<pkg.fotos.length;jj++){var ff=pkg.fotos[jj];if(!ff.isExisting) await sbPost('fotos',{atendimento_id:at.id,url:ff.preview,legenda:ff.legenda,tipo:ff.tipo,ordem:jj});}}
+        if(pkg.fotos){for(var jj=0;jj<pkg.fotos.length;jj++){var ff=pkg.fotos[jj];if(!ff.isExisting){var uu=await enviarFotoStorage(at.id,ff,jj);await sbPost('fotos',{atendimento_id:at.id,url:uu,legenda:ff.legenda,tipo:ff.tipo,ordem:jj});}}}
       }else{
         // OS NOVA → cria com número gerado
         var no=await sbRpc('gerar_numero_os');
@@ -1038,7 +1094,7 @@ async function sincronizarFila(){
         ['tecnico_id','cliente_id','equipamento_id','hora_chegada','hora_saida','horimetro_hodometro','local_atendimento','nome_responsavel_cliente'].forEach(function(f){if(!de[f])de[f]=null;});
         at=(await sbPost('atendimentos',de))[0];
         if(pkg.checklist&&pkg.checklist.length) await sbPost('checklist_itens',pkg.checklist.map(function(c){return Object.assign({},c,{atendimento_id:at.id});}));
-        if(pkg.fotos){for(var j=0;j<pkg.fotos.length;j++){var f=pkg.fotos[j];if(!f.isExisting) await sbPost('fotos',{atendimento_id:at.id,url:f.preview,legenda:f.legenda,tipo:f.tipo,ordem:j});}}
+        if(pkg.fotos){for(var j=0;j<pkg.fotos.length;j++){var f=pkg.fotos[j];if(!f.isExisting){var u2=await enviarFotoStorage(at.id,f,j);await sbPost('fotos',{atendimento_id:at.id,url:u2,legenda:f.legenda,tipo:f.tipo,ordem:j});}}}
       }
       await filaDelete(pkg.id);ok++;
     }catch(e){console.error('[sync fila]',e.message);erros++;}
@@ -1069,13 +1125,14 @@ async function sincronizarFila(){
       }
       await sbDelete('checklist_itens','atendimento_id=eq.'+alvoId);
       if(rp.checklist&&rp.checklist.length) await sbPost('checklist_itens',rp.checklist.map(function(c){return Object.assign({},c,{atendimento_id:alvoId});}));
-      if(rp.fotos){for(var j2=0;j2<rp.fotos.length;j2++){var f2=rp.fotos[j2];if(!f2.isExisting) await sbPost('fotos',{atendimento_id:alvoId,url:f2.preview,legenda:f2.legenda,tipo:f2.tipo,ordem:j2});}}
+      if(rp.fotos){for(var j2=0;j2<rp.fotos.length;j2++){var f2=rp.fotos[j2];if(!f2.isExisting){var u3=await enviarFotoStorage(alvoId,f2,j2);await sbPost('fotos',{atendimento_id:alvoId,url:u3,legenda:f2.legenda,tipo:f2.tipo,ordem:j2});}}}
       await cacheDel(chave);ok++;
     }catch(e){console.error('[sync rasc]',e.message);erros++;}
   }
 
   await atualizarBadgePendentes();
   window._syncLock=false; // libera a trava
+  avisarFalhasFoto();
   if(ok>0){toast(ok+' registro'+(ok>1?'s':'')+' sincronizado'+(ok>1?'s':'')+'!'+(erros>0?' ('+erros+' com erro)':''),'success');showDash();}
   else if(erros>0){toast('Erro ao sincronizar — tente novamente','error');}
 }
@@ -2047,8 +2104,12 @@ function renderFotos(){
     var opts=['antes','depois','detalhe','peca','outro'].map(function(t){
       return '<option value="'+t+'"'+(f.tipo===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>';
     }).join('');
+    var _tam=f.tamanhoFinal?(f.tamanhoFinal>=1048576?(f.tamanhoFinal/1048576).toFixed(1)+' MB':Math.round(f.tamanhoFinal/1024)+' KB'):'';
     html+='<div class="card" style="overflow:hidden;padding:0;margin-bottom:12px">'
+      +'<div style="position:relative">'
       +'<img src="'+f.preview+'" style="width:100%;max-height:220px;object-fit:cover;display:block">'
+      +(_tam?'<span style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:3px 8px;border-radius:99px"><i class="ti ti-photo" style="margin-right:3px"></i>'+_tam+'</span>':'')
+      +'</div>'
       +'<div style="padding:12px">'
       +'<input class="inp" style="margin-bottom:8px;font-size:14px" placeholder="Legenda da foto..." value="'+(f.legenda||'')+'" oninput="fotos['+i+'].legenda=this.value;autoSalvar()">'
       +'<div style="display:flex;gap:8px">'
@@ -2059,11 +2120,16 @@ function renderFotos(){
   return html;
 }
 function comprimirFoto(file,cb){
-  var img=new Image();
+  // Reduz a foto ANTES de guardar/enviar.
+  // Devolve: {preview: dataURL leve, blob: arquivo comprimido, w, h, original, comprimido}
+  var MAX=1600;        // maior lado, em pixels
+  var QUALIDADE=0.70;  // qualidade JPEG
+  var ALVO_KB=350;     // se passar disso, reduz a qualidade progressivamente
+
   var fr=new FileReader();
   fr.onload=function(ev){
+    var img=new Image();
     img.onload=function(){
-      var MAX=1280;
       var w=img.width,h=img.height;
       if(w>MAX||h>MAX){
         if(w>h){h=Math.round(h*MAX/w);w=MAX;}
@@ -2071,22 +2137,70 @@ function comprimirFoto(file,cb){
       }
       var cv=document.createElement('canvas');
       cv.width=w;cv.height=h;
-      cv.getContext('2d').drawImage(img,0,0,w,h);
-      cb(cv.toDataURL('image/jpeg',0.72));
+      var ctx=cv.getContext('2d');
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);   // evita fundo preto em PNG transparente
+      ctx.drawImage(img,0,0,w,h);
+
+      // Reduz a qualidade até ficar abaixo do alvo (máx. 4 tentativas)
+      var q=QUALIDADE, tentativas=0;
+      function gerar(){
+        cv.toBlob(function(blob){
+          if(!blob){ // navegador sem toBlob → usa dataURL
+            var du=cv.toDataURL('image/jpeg',q);
+            cb({preview:du, blob:(typeof dataURLparaBlob==='function'?dataURLparaBlob(du):null),
+                w:w,h:h, original:file.size, comprimido:Math.round(du.length*0.75)});
+            return;
+          }
+          if(blob.size>ALVO_KB*1024 && tentativas<4){
+            tentativas++; q=Math.max(0.42,q-0.10); gerar(); return;
+          }
+          var fr2=new FileReader();
+          fr2.onload=function(e2){
+            cb({preview:e2.target.result, blob:blob, w:w, h:h,
+                original:file.size, comprimido:blob.size});
+          };
+          fr2.readAsDataURL(blob);
+        },'image/jpeg',q);
+      }
+      gerar();
     };
-    img.onerror=function(){cb(ev.target.result);};
+    img.onerror=function(){
+      // Não conseguiu decodificar: mantém o original
+      cb({preview:ev.target.result, blob:file, w:0,h:0, original:file.size, comprimido:file.size});
+    };
     img.src=ev.target.result;
   };
   fr.readAsDataURL(file);
 }
 function addFotos(inp){
-  Array.from(inp.files).forEach(function(file){
-    comprimirFoto(file,function(dataUrl){
-      fotos.push({file:file,preview:dataUrl,legenda:'',tipo:'detalhe'});
+  var arquivos=Array.from(inp.files);
+  if(!arquivos.length) return;
+  var economiaTotal=0, processadas=0;
+  arquivos.forEach(function(file){
+    comprimirFoto(file,function(res){
+      // Guarda o arquivo COMPRIMIDO — é ele que vai para o Storage
+      var nomeBase=(file.name||'foto').replace(/\.[^.]+$/,'');
+      var arquivoFinal=res.blob||file;
+      if(arquivoFinal && !arquivoFinal.name){
+        try{ arquivoFinal=new File([arquivoFinal],nomeBase+'.jpg',{type:'image/jpeg'}); }catch(e){}
+      }
+      fotos.push({file:arquivoFinal, preview:res.preview, legenda:'', tipo:'detalhe',
+                  tamanhoOriginal:res.original, tamanhoFinal:res.comprimido});
+      economiaTotal+=Math.max(0,(res.original||0)-(res.comprimido||0));
+      processadas++;
       var fl=document.getElementById('fl');
       if(fl) fl.innerHTML=renderFotos();
+      autoSalvar();
+      if(processadas===arquivos.length && economiaTotal>0){
+        var mb=(economiaTotal/1048576);
+        toast(arquivos.length+' foto'+(arquivos.length>1?'s':'')+' otimizada'+(arquivos.length>1?'s':'')+
+              ' — '+(mb>=1?mb.toFixed(1)+' MB':Math.round(economiaTotal/1024)+' KB')+' economizados','success',3500);
+      }
     });
   });
+  inp.value='';   // permite escolher o mesmo arquivo de novo
 }
 async function selectCliente(id){
   formData.cliente_id=id;formData.equipamento_id='';
@@ -2381,8 +2495,7 @@ async function salvarOS(){
       if(checklist.length) await sbPost('checklist_itens',checklist.map(function(c){return{categoria:c.c,item:c.i,resultado:c.resultado,observacao:c.observacao,ordem:c.ordem,atendimento_id:currentOSId};}));
       var novas=fotos.filter(function(f){return!f.isExisting;});
       for(var i=0;i<novas.length;i++){
-        var url=novas[i].preview;
-        try{var ext=(novas[i].file&&novas[i].file.name?novas[i].file.name.split('.').pop():'jpg');url=await sbUp(currentOSId+'/'+Date.now()+'.'+ext,novas[i].file);}catch(e){}
+        var url=await enviarFotoStorage(currentOSId,novas[i],i);
         await sbPost('fotos',{atendimento_id:currentOSId,url:url,legenda:novas[i].legenda,tipo:novas[i].tipo,ordem:i});
       }
       atObj=Object.assign({},dados,{id:currentOSId});
@@ -2392,8 +2505,7 @@ async function salvarOS(){
       var at=(await sbPost('atendimentos',dados))[0];
       if(checklist.length) await sbPost('checklist_itens',checklist.map(function(c){return{categoria:c.c,item:c.i,resultado:c.resultado,observacao:c.observacao,ordem:c.ordem,atendimento_id:at.id};}));
       for(var i=0;i<fotos.length;i++){
-        var url=fotos[i].preview;
-        try{var ext=(fotos[i].file&&fotos[i].file.name?fotos[i].file.name.split('.').pop():'jpg');url=await sbUp(at.id+'/'+Date.now()+'.'+ext,fotos[i].file);}catch(e){}
+        var url=await enviarFotoStorage(at.id,fotos[i],i);
         await sbPost('fotos',{atendimento_id:at.id,url:url,legenda:fotos[i].legenda,tipo:fotos[i].tipo,ordem:i});
       }
       if(rascLocalId&&String(rascLocalId).startsWith('RASC_')) await cacheDel('rascunho:'+rascLocalId);
@@ -2401,6 +2513,7 @@ async function salvarOS(){
     }
     if(atObj.id) await cacheDel('rascunho:'+atObj.id);
     await limparAutoSave();
+    avisarFalhasFoto();
     currentOS=atObj;showRelatorio(atObj);
   }catch(e){
     var msg=String(e.message||e);
