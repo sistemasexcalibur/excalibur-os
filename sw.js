@@ -1,5 +1,5 @@
 // Service Worker — Excalibur Campo OS v2
-const CACHE = 'excalibur-v1786626804';
+const CACHE = 'excalibur-v1786700006';
 const OWN = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function(e) {
@@ -33,7 +33,14 @@ self.addEventListener('fetch', function(e) {
   var url = e.request.url;
 
   // Supabase: rede direta; camada JS cuida do offline via IndexedDB
-  if (url.indexOf('supabase.co') !== -1) return;
+  // (inclui /auth/v1: tokens e login nunca passam pelo cache do SW)
+  if (url.indexOf('supabase.co') !== -1 || url.indexOf('/auth/v1') !== -1) return;
+
+  // ViaCEP (consulta de endereço): sempre rede direta, nunca cacheada nem interceptada
+  if (url.indexOf('viacep.com.br') !== -1) return;
+
+  // BrasilAPI (consulta de CNPJ): sempre rede direta, nunca cacheada nem interceptada
+  if (url.indexOf('brasilapi.com.br') !== -1) return;
 
   // Navegação (index.html): network-first com timeout, fallback cache
   // → pega atualizações quando online, carrega instantâneo offline
