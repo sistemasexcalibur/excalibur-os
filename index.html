@@ -1118,6 +1118,166 @@
       animation: spin 1s linear infinite
     }
 
+    /* Sino de avisos */
+    .sino-btn {
+      width: 44px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .10);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      position: relative;
+      padding: 0
+    }
+
+    .sino-badge {
+      position: absolute;
+      top: 3px;
+      right: 1px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9px;
+      background: #D13B3B;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      box-sizing: border-box;
+      pointer-events: none
+    }
+
+    .sino-badge[hidden] {
+      display: none
+    }
+
+    @media (max-width: 480px) {
+      .sino-btn { width: 40px; font-size: 21px }
+    }
+
+    @media (max-width: 360px) {
+      .sino-btn { width: 36px }
+    }
+
+    .av-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      width: 100%;
+      min-height: 56px;
+      text-align: left;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit
+    }
+
+    .av-item.nao-lido {
+      border-color: var(--blue-600);
+      background: var(--blue-100)
+    }
+
+    .av-item .av-ic {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent-text)
+    }
+
+    .av-item .av-tx {
+      min-width: 0;
+      flex: 1
+    }
+
+    .av-item .av-t,
+    .av-item .av-c,
+    .av-item .av-h {
+      display: block
+    }
+
+    .av-item .av-t {
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere
+    }
+
+    .av-item.nao-lido .av-t {
+      font-weight: 800
+    }
+
+    .av-item .av-c {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      overflow-wrap: anywhere
+    }
+
+    .av-item .av-h {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px
+    }
+
+    .av-item.nao-lido .av-h {
+      color: var(--text-secondary)
+    }
+
+    @media (max-width: 360px) {
+      #sync-pill-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+    }
+
+    .av-item .av-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue-600);
+      flex-shrink: 0;
+      margin-top: 6px
+    }
+
+    .push-convite {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: var(--blue-100);
+      border: 1px solid var(--blue-600);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text)
+    }
+
+    .push-convite .pc-tx {
+      flex: 1 1 160px;
+      min-width: 0
+    }
+
+    .prev-card.foco-aviso {
+      outline: 3px solid var(--blue-600);
+      outline-offset: 2px
+    }
+
+    .um-item .um-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 400
+    }
+
     /* Menu do usuário */
     .user-menu-btn {
       width: 48px;
@@ -2602,9 +2762,11 @@
           id="sync-pill-ico" class="ti ti-cloud-check" aria-hidden="true"></i><span
           id="sync-pill-txt">Sincronizado</span><span id="badge-pendentes"
           style="display:none;font-variant-numeric:tabular-nums"></span></button>
+      <button type="button" id="btn-sino" class="sino-btn" aria-label="Avisos" onclick="showAvisos()"><i class="ti ti-bell" aria-hidden="true"></i><span id="sino-badge" class="sino-badge" hidden></span></button>
       <div id="user-info-dash" style="display:flex;align-items:center;flex-shrink:0"></div>
     </div>
     <div style="padding:16px;padding-bottom:calc(190px + env(safe-area-inset-bottom, 0px))">
+      <div id="push-convite-slot"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <div
           style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em">
@@ -3063,6 +3225,24 @@
     <div style="padding:16px;padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))">
       <div id="prev-controles"></div>
       <div id="prev-corpo" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <div class="bnav">
+      <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
+      <button class="bnav-btn" onclick="showCadastros('clientes')"><i class="ti ti-database"></i>Cadastros</button>
+    </div>
+  </div>
+
+  <!-- AVISOS (sino) -->
+  <div id="scr-avisos" class="screen" style="padding-top:60px">
+    <div class="hdr">
+      <button class="hdr-icon-btn" onclick="showDash()" aria-label="Voltar"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <div class="hdr-title">Avisos</div>
+      <span style="width:48px;flex-shrink:0"></span>
+    </div>
+    <div style="padding:16px;padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" id="btn-avisos-todos" class="btn btn-s" onclick="avisosMarcarTodos()"><i class="ti ti-checks" aria-hidden="true"></i> Marcar todos como lidos</button></div>
+      <div id="avisos-corpo" aria-live="polite"></div>
     </div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
@@ -4544,6 +4724,8 @@
         if (!ok) return;
       }
       pararAutoRefresh();
+      avisosParar();
+      try { if (pushSuportado() && Notification.permission === 'granted' && pushPref()) await Promise.race([pushLimparNoLogout(), new Promise(function (r) { setTimeout(r, 1000); })]); } catch (e) { }
       await authLimpar();
       _sessao = null;
       window._autoSaveVerificado = false;
@@ -4591,6 +4773,7 @@
         + '<div id="user-menu" class="user-menu" role="menu">'
         + '<div class="um-head"><b>' + esc(_sessao.nome || '') + '</b>' + (_sessao.email ? '<span>Usuário: ' + esc(String(_sessao.email).split('@')[0]) + '</span><span>' + esc(_sessao.email) + '</span>' : '') + '<span>' + (adm ? 'Administrador' : 'Técnico') + '</span></div>'
         + (adm ? '<button type="button" id="btn-indicadores" class="um-item" role="menuitem"><i class="ti ti-chart-bar" aria-hidden="true"></i><span>Indicadores</span></button>' : '')
+        + '<button type="button" id="btn-notif" class="um-item" role="menuitem"><i class="ti ti-bell-ringing" aria-hidden="true"></i><span>Notificações<small id="notif-sub" class="um-sub"></small></span></button>'
         + '<button type="button" id="btn-alterar-senha" class="um-item" role="menuitem"><i class="ti ti-key" aria-hidden="true"></i><span>Alterar senha</span></button>'
         + '<button type="button" id="btn-theme" class="um-item" role="menuitem" aria-label="Alternar tema"><i class="ti ti-moon" aria-hidden="true"></i><span>Tema escuro</span></button>'
         + '<button type="button" id="btn-logout" class="um-item" role="menuitem" aria-label="Sair"><i class="ti ti-logout" aria-hidden="true"></i><span>Sair</span></button>'
@@ -4619,6 +4802,9 @@
       });
       var lb = document.getElementById('btn-logout');
       if (lb) lb.addEventListener('click', function () { fazerLogout(); });
+      var bn = document.getElementById('btn-notif');
+      if (bn) bn.addEventListener('click', function () { fecharMenuUsuario(); pushAbrirDialogo(); });
+      pushAtualizarMenu();
     }
 
     async function showLogin(msg, tipo) {
@@ -6144,6 +6330,7 @@
       try { var v = new URLSearchParams(location.search).get('eq'); if (v && /^[A-Za-z0-9-]{8,64}$/.test(v)) window._eqLink = v; } catch (e) { }
     }
     function abrirLinkPendente() {
+      if (_sessao) { avisosIniciar(); pushSyncLogin(); setTimeout(pushConvite, 4000); avisoDeepLinkProcessar(); }
       var id = window._eqLink; if (!id || !_sessao) return;
       window._eqLink = null;
       try { history.replaceState(null, '', location.pathname); } catch (e) { }
@@ -7840,6 +8027,402 @@
     function limparFiltroIds() { filtros.ids = null; filtros.idsTitulo = ''; aplicarFiltros(); }
 
     // ════════════════════════════════════════════════════════════
+    // AVISOS (sino) + NOTIFICAÇÕES PUSH (Web Push / VAPID)
+    // Backend: tabelas campo_avisos e campo_push_inscricoes (RLS por usuário).
+    // Se a tabela/permissão não existir ainda (404/42P01/401/403) => "recurso indisponível", sem quebrar o app.
+    // ════════════════════════════════════════════════════════════
+    var VAPID_PUB = 'BMBtLLr1gbrXNa61jDUjbQtRavGA2hc9aEKr2rDOEeYbcE9tXZ6VBDCshtnXr9pV8kp3xoECelI0ZtGelZJgRJ8';
+    var _av = { extra: 0, lista: [], tec: null, busy: false, erro: false, indisp: false, offline: false, iniciado: false, timer: null, carregou: false };
+    var AV_TIPOS = {
+      os_atribuida: 'ti-user-check', os_agendada: 'ti-calendar-event', os_concluida: 'ti-circle-check', os_cancelada: 'ti-ban',
+      sla_breve: 'ti-clock', sla_vencido: 'ti-alarm', prev_breve: 'ti-calendar-time', prev_vencida: 'ti-alert-triangle'
+    };
+    function uuidOk(v) { return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v); }
+    function avKey() { return 'avisos:' + (tecnicoIdSessao() || ''); }
+    function avPendKey() { return 'avisos-lidos:' + (tecnicoIdSessao() || ''); }
+    function avHdr(extra) { return Object.assign({ 'Content-Type': 'application/json' }, extra || {}); }
+    function avIndisp(status, txt) { return status === 404 || status === 401 || status === 403 || /42P01|42501|does not exist|permission denied|PGRST20[0-9]|schema cache/i.test(txt || ''); }
+    function tempoRel(iso) {
+      var t = Date.parse(iso); if (isNaN(t)) return '';
+      var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+      if (s < 60) return 'agora';
+      var m = Math.round(s / 60); if (m < 60) return 'há ' + m + ' min';
+      var h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h';
+      var d = Math.round(h / 24); if (d < 7) return 'há ' + d + (d > 1 ? ' dias' : ' dia');
+      try { return new Date(t).toLocaleDateString('pt-BR'); } catch (e) { return ''; }
+    }
+
+    // ── Lista / contagem ──
+    function avisosNaoLidosLista() { return _av.lista.filter(function (a) { return !a.lido_em; }).length; }
+    function avisosNaoLidos() { return avisosNaoLidosLista() + (_av.extra || 0); }
+    function avisosAtualizarBadge() {
+      var n = avisosNaoLidos(), b = document.getElementById('sino-badge'), bt = document.getElementById('btn-sino');
+      if (b) { b.hidden = n < 1; b.textContent = n > 99 ? '99+' : String(n); }
+      if (bt) bt.setAttribute('aria-label', n > 0 ? 'Avisos, ' + n + (n > 1 ? ' não lidos' : ' não lido') : 'Avisos');
+      try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { }
+    }
+    async function avisosPend() { var p = await cacheGet(avPendKey()); return (p && Array.isArray(p.ids)) ? p : { ids: [], todos: false }; }
+    async function avisosFlushLidos() {
+      var p = await avisosPend(); if (!p.todos && !p.ids.length) return;
+      var iso = new Date().toISOString();
+      try {
+        if (p.todos) {
+          var r = await sbFetch(SB + '/rest/v1/campo_avisos?lido_em=is.null', { method: 'PATCH', headers: avHdr({ Prefer: 'return=minimal' }), body: JSON.stringify({ lido_em: iso }) });
+          if (r.ok || avIndisp(r.status, '')) p.todos = false; else return;
+        }
+        var ids = p.ids.filter(uuidOk);
+        if (ids.length) {
+          var r2 = await sbFetch(SB + '/rest/v1/campo_avisos?id=in.(' + ids.join(',') + ')', { method: 'PATCH', headers: avHdr({ Prefer: 'return=minimal' }), body: JSON.stringify({ lido_em: iso }) });
+          if (r2.ok || avIndisp(r2.status, '')) p.ids = []; else { await cacheSet(avPendKey(), p); return; }
+        } else p.ids = [];
+        await cacheSet(avPendKey(), p);
+      } catch (e) { }
+    }
+    async function avisosCarregar() {
+      if (!_sessao || _av.busy) return;
+      var tec = tecnicoIdSessao(); _av.busy = true;
+      try {
+        if (_av.tec !== tec) {
+          _av.tec = tec; _av.lista = []; _av.indisp = false; _av.erro = false; _av.carregou = false;
+          var c = await cacheGet(avKey()); if (Array.isArray(c)) _av.lista = c;
+          avisosRender();
+        }
+        if (!navigator.onLine) { _av.offline = true; return; }
+        _av.offline = false;
+        await avisosFlushLidos();
+        var r = await sbFetch(SB + '/rest/v1/campo_avisos?select=*&order=criado_em.desc&limit=50', { headers: avHdr() });
+        if (!r.ok) {
+          var tx = ''; try { tx = await r.text(); } catch (e) { }
+          if (avIndisp(r.status, tx)) { _av.indisp = true; _av.erro = false; } else { _av.erro = true; _av.indisp = false; }
+        } else {
+          var d = await r.json();
+          if (Array.isArray(d)) {
+            var pend = await avisosPend(), iso = new Date().toISOString(), vistos = {}, out = [];
+            d.forEach(function (a) {
+              if (!a || !a.id || vistos[a.id]) return; vistos[a.id] = 1;
+              if (!a.lido_em && (pend.todos || pend.ids.indexOf(a.id) >= 0)) a.lido_em = iso;
+              out.push(a);
+            });
+            _av.lista = out; _av.extra = 0; _av.indisp = false; _av.erro = false; _av.carregou = true;
+            cacheSet(avKey(), out).catch(function () { });
+            try {
+              var rc = await sbFetch(SB + '/rest/v1/campo_avisos?select=id&lido_em=is.null&limit=100', { headers: avHdr() });
+              if (rc.ok) { var dc = await rc.json(); if (Array.isArray(dc)) _av.extra = Math.max(0, dc.length - avisosNaoLidosLista()); }
+            } catch (e) { }
+          }
+        }
+      } catch (e) { if (!(e && e.auth)) _av.erro = true; }
+      finally { _av.busy = false; avisosRender(); }
+    }
+    function avisosRender() {
+      avisosAtualizarBadge();
+      var el = document.getElementById('avisos-corpo'); if (!el) return;
+      var bt = document.getElementById('btn-avisos-todos'); if (bt) bt.disabled = avisosNaoLidos() < 1;
+      var h = '';
+      if (_av.offline) h += '<div class="aviso-box"><i class="ti ti-wifi-off" aria-hidden="true"></i><div>Sem internet. Mostrando os últimos avisos salvos neste aparelho.</div></div>';
+      if (_av.indisp) h += '<div class="aviso-box"><i class="ti ti-info-circle" aria-hidden="true"></i><div>Os avisos ainda não estão disponíveis. Tente de novo mais tarde.</div></div>';
+      else if (_av.erro) h += '<div class="aviso-box"><i class="ti ti-alert-triangle" aria-hidden="true"></i><div>Não foi possível atualizar os avisos agora. <button type="button" class="btn btn-s" id="av-retry" style="margin-top:8px">Tentar de novo</button></div></div>';
+      if (!_av.lista.length) {
+        if (_av.busy && !_av.carregou) h += '<div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><span class="sr-only" style="position:absolute;left:-9999px">Carregando avisos</span>';
+        else if (!_av.indisp && !_av.erro) h += '<div style="text-align:center;padding:40px 16px;color:var(--text-secondary)"><i class="ti ti-bell-off" style="font-size:40px" aria-hidden="true"></i><div style="margin-top:8px;font-size:15px">Nenhum aviso por enquanto.</div></div>';
+      }
+      _av.lista.forEach(function (a) {
+        var nl = !a.lido_em, ic = Object.prototype.hasOwnProperty.call(AV_TIPOS, a.tipo) ? AV_TIPOS[a.tipo] : 'ti-bell';
+        h += '<button type="button" class="av-item' + (nl ? ' nao-lido' : '') + '" data-id="' + esc(a.id) + '" aria-label="' + esc((nl ? 'Não lido: ' : '') + (a.titulo || 'Aviso')) + '">'
+          + '<i class="ti ' + ic + ' av-ic" aria-hidden="true"></i>'
+          + '<span class="av-tx"><span class="av-t">' + esc(a.titulo || 'Aviso') + '</span>'
+          + (a.corpo ? '<span class="av-c">' + esc(a.corpo) + '</span>' : '')
+          + '<span class="av-h">' + esc(tempoRel(a.criado_em)) + '</span></span>'
+          + (nl ? '<span class="av-dot" aria-hidden="true"></span>' : '') + '</button>';
+      });
+      el.innerHTML = h;
+      el.querySelectorAll('.av-item').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-id');
+          var a = _av.lista.filter(function (x) { return String(x.id) === id; })[0];
+          if (a) avisoAbrir(a);
+        });
+      });
+      var rt = document.getElementById('av-retry'); if (rt) rt.addEventListener('click', function () { avisosCarregar(); });
+    }
+    function showAvisos() {
+      if (!_sessao) return;
+      pararAutoRefresh(); showScreen('scr-avisos'); avisosRender(); avisosCarregar();
+    }
+    async function avisosMarcarPend(ids, todos) {
+      try {
+        var p = await avisosPend();
+        if (todos) p.todos = true;
+        (ids || []).forEach(function (i) { if (uuidOk(i) && p.ids.indexOf(i) < 0) p.ids.push(i); });
+        await cacheSet(avPendKey(), p);
+      } catch (e) { }
+    }
+    async function avisoMarcarLido(id) {
+      if (!uuidOk(id)) return;
+      var a = _av.lista.filter(function (x) { return x.id === id; })[0];
+      if (a && a.lido_em) return;
+      var iso = new Date().toISOString();
+      if (a) { a.lido_em = iso; avisosRender(); cacheSet(avKey(), _av.lista).catch(function () { }); }
+      var ok = false;
+      if (navigator.onLine) {
+        try { var r = await sbFetch(SB + '/rest/v1/campo_avisos?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: avHdr({ Prefer: 'return=minimal' }), body: JSON.stringify({ lido_em: iso }) }); ok = r.ok || avIndisp(r.status, ''); } catch (e) { }
+      }
+      if (!ok) await avisosMarcarPend([id], false);
+    }
+    async function avisosMarcarTodos() {
+      if (!avisosNaoLidos()) return;
+      _av.extra = 0;
+      var iso = new Date().toISOString();
+      _av.lista.forEach(function (a) { if (!a.lido_em) a.lido_em = iso; });
+      avisosRender(); cacheSet(avKey(), _av.lista).catch(function () { });
+      var ok = false;
+      if (navigator.onLine) {
+        try { var r = await sbFetch(SB + '/rest/v1/campo_avisos?lido_em=is.null', { method: 'PATCH', headers: avHdr({ Prefer: 'return=minimal' }), body: JSON.stringify({ lido_em: iso }) }); ok = r.ok || avIndisp(r.status, ''); } catch (e) { }
+      }
+      if (!ok) { await avisosMarcarPend([], true); toast('Será sincronizado quando houver internet', 'info'); }
+      else toast('Todos os avisos marcados como lidos');
+    }
+    function avisosIniciar() {
+      if (_av.iniciado) { avisosCarregar(); return; }
+      _av.iniciado = true; avisosCarregar();
+      _av.timer = setInterval(function () { if (_sessao && !document.hidden && navigator.onLine) avisosCarregar(); }, 60000);
+    }
+    function avisosParar() {
+      if (_av.timer) clearInterval(_av.timer);
+      _av.extra = 0; _av.timer = null; _av.iniciado = false; _av.lista = []; _av.tec = null; _av.erro = false; _av.indisp = false; _av.carregou = false;
+      avisosAtualizarBadge();
+    }
+
+    // ── Navegação a partir de um aviso ──
+    async function avisoAbrir(a) {
+      avisoMarcarLido(a.id);
+      await avisoNavegar(a.os_id, a.equipamento_id, a.tipo);
+    }
+    async function avisoNavegar(osId, eqId, tipo) {
+      var os = uuidOk(osId) ? osId : '', eq = uuidOk(eqId) ? eqId : '';
+      if (/^prev_/.test(tipo || '') && eq) return abrirPrevEquip(eq);
+      if (os) return abrirOSporId(os);
+      if (eq) return abrirPrevEquip(eq);
+      toast('Este aviso não tem uma tela para abrir', 'info');
+    }
+    async function abrirOSporId(id) {
+      if (!uuidOk(id)) return;
+      var os = null;
+      if (navigator.onLine) {
+        try {
+          var r = await sbFetch(SB + '/rest/v1/atendimentos?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&id=eq.' + encodeURIComponent(id), { headers: avHdr() });
+          if (r.ok) { var d = await r.json(); os = d && d[0] || null; }
+        } catch (e) { }
+      }
+      if (!os) os = (typeof todosAtendimentos !== 'undefined' && todosAtendimentos || []).filter(function (x) { return x.id === id; })[0] || null;
+      if (!os) { toast(navigator.onLine ? 'OS não encontrada ou sem acesso' : 'Sem internet: não foi possível abrir a OS agora', 'warning'); return; }
+      if (os.status !== 'concluido' && os.status !== 'cancelada') editarOS(os); else { currentOS = os; showRelatorio(os); }
+    }
+    async function abrirPrevEquip(eid) {
+      if (!uuidOk(eid)) return;
+      await showPreventivas();
+      var tent = 0;
+      (function procura() {
+        var card = document.querySelector('#scr-prev .prev-card[data-eid="' + eid + '"]');
+        if (card) {
+          try { card.scrollIntoView({ block: 'center' }); } catch (e) { }
+          card.classList.add('foco-aviso');
+          var bt = card.querySelector('.prev-abrir'); if (bt) try { bt.focus({ preventScroll: true }); } catch (e) { }
+          setTimeout(function () { card.classList.remove('foco-aviso'); }, 4000);
+          return;
+        }
+        if (++tent < 25) setTimeout(procura, 200);
+      })();
+    }
+    function capturarLinkAviso() {
+      try {
+        var q = new URLSearchParams(location.search), os = q.get('av_os') || '', eq = q.get('av_eq') || '', id = q.get('av_id') || '', t = q.get('av_tipo') || '';
+        if (!q.has('av_os') && !q.has('av_eq') && !q.has('av_id') && !q.has('av_tipo')) return;
+        window._avDeep = { os: uuidOk(os) ? os : '', eq: uuidOk(eq) ? eq : '', id: uuidOk(id) ? id : '', tipo: /^[a-z_]{1,30}$/.test(t) ? t : '' };
+        if (!q.get('eq')) history.replaceState(null, '', location.pathname);
+      } catch (e) { }
+    }
+    function avisoDeepLinkProcessar() {
+      var d = window._avDeep; if (!d || !_sessao) return;
+      window._avDeep = null;
+      if (d.id) avisoMarcarLido(d.id);
+      if (!d.os && !d.eq) { showAvisos(); return; }
+      avisoNavegar(d.os, d.eq, d.tipo);
+    }
+    function avisoMensagemSW(ev) {
+      var m = ev && ev.data; if (!m || typeof m !== 'object') return;
+      if (m.tipo === 'abrir-aviso') {
+        window._avDeep = { os: uuidOk(m.os_id) ? m.os_id : '', eq: uuidOk(m.equipamento_id) ? m.equipamento_id : '', id: uuidOk(m.aviso_id) ? m.aviso_id : '', tipo: /^[a-z_]{1,30}$/.test(m.aviso_tipo || '') ? m.aviso_tipo : '' };
+        if (_sessao) {
+          var at = document.querySelector('.screen.active'), aid = at ? at.id : '';
+          if (['scr-nova', 'scr-form-cli', 'scr-form-eq', 'scr-form-tec', 'scr-agendar'].indexOf(aid) >= 0) {
+            toast('Novo aviso de OS', 'info', 9000, { label: 'Abrir', fn: avisoDeepLinkProcessar });
+          } else avisoDeepLinkProcessar();
+        }
+        avisosCarregar();
+      } else if (m.tipo === 'aviso-recebido') { if (_sessao) avisosCarregar(); }
+      else if (m.tipo === 'push-resync') { if (_sessao) pushSyncLogin(true); }
+    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', avisoMensagemSW);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && _sessao) avisosCarregar(); });
+    window.addEventListener('online', function () { if (_sessao) { avisosCarregar(); pushSyncLogin(); } });
+
+    // ── Push: inscrição neste aparelho ──
+    function b64uToU8(s) {
+      var p = '='.repeat((4 - s.length % 4) % 4), b = (s + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(b), o = new Uint8Array(r.length);
+      for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i);
+      return o;
+    }
+    function pushSuportado() { return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+    function pushPrefKey() { return 'ex-push-on:' + (tecnicoIdSessao() || ''); }
+    function pushPref() { try { return localStorage.getItem(pushPrefKey()) === '1'; } catch (e) { return false; } }
+    function pushPrefSet(v) { try { if (v) localStorage.setItem(pushPrefKey(), '1'); else localStorage.removeItem(pushPrefKey()); } catch (e) { } }
+    function swPronto() {
+      return Promise.race([navigator.serviceWorker.ready, new Promise(function (_, rj) { setTimeout(rj, 4000, new Error('sw')); })]);
+    }
+    async function pushSubAtual() {
+      if (!pushSuportado()) return null;
+      try { var reg = await swPronto(); return await reg.pushManager.getSubscription(); } catch (e) { return null; }
+    }
+    async function pushEstado() {
+      if (!pushSuportado()) return 'nao_suportado';
+      if (Notification.permission === 'denied') return 'bloqueada';
+      if (Notification.permission === 'granted' && pushPref()) { var s = await pushSubAtual(); if (s) return 'ativa'; }
+      return 'inativa';
+    }
+    async function pushAtualizarMenu() {
+      var el = document.getElementById('notif-sub'); if (!el) return;
+      var est = await pushEstado();
+      el.textContent = { ativa: 'Ativadas neste aparelho', inativa: 'Desativadas', bloqueada: 'Bloqueadas no navegador (como liberar)', nao_suportado: 'Não suportado neste aparelho' }[est] || '';
+    }
+    async function pushGravar(sub) {
+      var j = sub.toJSON ? sub.toJSON() : {}, k = j.keys || {};
+      if (!k.p256dh || !k.auth) { var er0 = new Error('chaves'); er0.status = 0; throw er0; }
+      var tec = tecnicoIdSessao();
+      var body = JSON.stringify({ tecnico_id: tec, endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, user_agent: String(navigator.userAgent || '').slice(0, 300) });
+      var U = SB + '/rest/v1/campo_push_inscricoes';
+      var r = await sbFetch(U + '?on_conflict=endpoint', { method: 'POST', headers: avHdr({ Prefer: 'resolution=merge-duplicates,return=minimal' }), body: body });
+      var tx = '';
+      if (!r.ok) {
+        try { tx = await r.text(); } catch (e) { }
+        if (r.status === 403 || r.status === 409) {
+          try { await sbFetch(U + '?endpoint=eq.' + encodeURIComponent(sub.endpoint), { method: 'DELETE' }); } catch (e) { }
+          r = await sbFetch(U, { method: 'POST', headers: avHdr({ Prefer: 'return=minimal' }), body: body });
+          if (!r.ok) { try { tx = await r.text(); } catch (e) { } }
+        }
+      }
+      if (!r.ok) { var er = new Error(tx || 'erro'); er.status = r.status; er.indisp = avIndisp(r.status, tx); throw er; }
+      try { localStorage.setItem('ex-push-gravado', tec + '|' + sub.endpoint); } catch (e) { }
+    }
+    async function pushDeleteEp(ep) {
+      try {
+        var r = await sbFetch(SB + '/rest/v1/campo_push_inscricoes?endpoint=eq.' + encodeURIComponent(ep), { method: 'DELETE' });
+        return r.ok || avIndisp(r.status, '');
+      } catch (e) { return false; }
+    }
+    function pushPendDel(ep, add) {
+      try {
+        var l = []; try { l = JSON.parse(localStorage.getItem('ex-push-del') || '[]'); } catch (e) { }
+        if (!Array.isArray(l)) l = [];
+        if (add && l.indexOf(ep) < 0) l.push(ep);
+        if (!add) l = l.filter(function (x) { return x !== ep; });
+        localStorage.setItem('ex-push-del', JSON.stringify(l.slice(-5)));
+        return l;
+      } catch (e) { return []; }
+    }
+    async function pushFlushDel() {
+      var l = pushPendDel('', false);
+      for (var i = 0; i < l.length; i++) { if (await pushDeleteEp(l[i])) pushPendDel(l[i], false); }
+    }
+    async function pushAtivar() {
+      if (!pushSuportado()) return false;
+      if (!navigator.onLine) { await dialogo('Para ativar as notificações é preciso estar com internet. Conecte-se e tente de novo.', 'warning'); return false; }
+      var perm = Notification.permission;
+      try { if (perm === 'default') perm = await Notification.requestPermission(); } catch (e) { perm = Notification.permission; }
+      if (perm !== 'granted') {
+        toast(perm === 'denied' ? 'Notificações bloqueadas no navegador' : 'Permissão não concedida', 'warning');
+        pushAtualizarMenu(); return false;
+      }
+      var criou = false, sub = null;
+      try {
+        var reg = await swPronto();
+        sub = await reg.pushManager.getSubscription();
+        if (!sub) { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(VAPID_PUB) }); criou = true; }
+        await pushGravar(sub);
+      } catch (e) {
+        if (criou && sub) { try { await sub.unsubscribe(); } catch (e2) { } }
+        await dialogo(e && e.indisp ? 'O recurso de notificações ainda não está disponível no servidor. Tente mais tarde.' : 'Não foi possível ativar as notificações agora' + (e && e.status ? ' (erro ' + e.status + ')' : '') + '. Tente de novo.', 'warning');
+        pushAtualizarMenu(); return false;
+      }
+      pushPrefSet(true); pushAtualizarMenu();
+      toast('Notificações ativadas neste aparelho');
+      return true;
+    }
+    async function pushDesativar() {
+      pushPrefSet(false);
+      var sub = await pushSubAtual();
+      if (sub) {
+        var ep = sub.endpoint, ok = false;
+        if (navigator.onLine) ok = await pushDeleteEp(ep);
+        if (!ok) pushPendDel(ep, true);
+        try { await sub.unsubscribe(); } catch (e) { }
+      }
+      try { localStorage.removeItem('ex-push-gravado'); } catch (e) { }
+      pushAtualizarMenu();
+      toast('Notificações desativadas neste aparelho', 'info');
+    }
+    // Logout: remove a inscrição DESTE aparelho (banco + navegador); offline => guarda o endpoint para limpar depois
+    async function pushLimparNoLogout() {
+      var sub = await pushSubAtual(); if (!sub) return;
+      var ep = sub.endpoint, ok = false;
+      if (navigator.onLine) ok = await pushDeleteEp(ep);
+      if (!ok) pushPendDel(ep, true);
+      try { await sub.unsubscribe(); } catch (e) { }
+      try { localStorage.removeItem('ex-push-gravado'); } catch (e) { }
+    }
+    // Após login/boot: limpa pendências e regrava a inscrição com o técnico atual (permissão já concedida e usuário já tinha ativado)
+    async function pushSyncLogin(force) {
+      try {
+        if (!_sessao || !pushSuportado()) return;
+        if (navigator.onLine) await pushFlushDel();
+        if (Notification.permission !== 'granted' || !pushPref() || !navigator.onLine) return;
+        var reg = await swPronto(), sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(VAPID_PUB) });
+        var tec = tecnicoIdSessao(), ant = '';
+        try { ant = localStorage.getItem('ex-push-gravado') || ''; } catch (e) { }
+        if (!force && ant === tec + '|' + sub.endpoint) return;
+        await pushGravar(sub);
+        if (ant && ant.indexOf(tec + '|') === 0 && ant.slice(tec.length + 1) !== sub.endpoint) pushDeleteEp(ant.slice(tec.length + 1));
+        pushAtualizarMenu();
+      } catch (e) { console.warn('[push] sync:', e && e.message); }
+    }
+    function pushIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+    var PUSH_TXT_IOS = 'No iPhone/iPad as notificações só funcionam com o app instalado na tela inicial (iOS 16.4 ou mais novo): toque em Compartilhar > Adicionar à Tela de Início, abra o app por lá e ative aqui.';
+    async function pushAbrirDialogo() {
+      var est = await pushEstado();
+      if (est === 'nao_suportado') { await dialogo('Este aparelho ou navegador não suporta notificações.\n\n' + PUSH_TXT_IOS, 'info'); }
+      else if (est === 'bloqueada') { await dialogo('As notificações estão bloqueadas no navegador.\n\nPara liberar: toque no cadeado (ao lado do endereço) ou abra as configurações do aplicativo/navegador, entre em Notificações, permita o Excalibur Campo OS e volte aqui para ativar.', 'warning'); }
+      else if (est === 'ativa') {
+        if (await confirmar('As notificações estão ativadas neste aparelho. Deseja desativar?', 'Desativar', 'Voltar', { titulo: 'Notificações', perigo: false, foco: 'btn-user-menu' })) await pushDesativar();
+      } else {
+        var t = 'Receba avisos de OS no celular (OS atribuída ou agendada, cancelada ou concluída, prazo e preventivas vencendo).' + (navigator.onLine ? '' : '\n\nSem internet agora: para ativar é preciso estar conectado.') + (pushIOS() ? '\n\n' + PUSH_TXT_IOS : '');
+        if (await confirmar(t, 'Ativar', 'Voltar', { titulo: 'Notificações', perigo: false, foco: 'btn-user-menu' })) await pushAtivar();
+      }
+      pushAtualizarMenu();
+    }
+    // Convite discreto, único: "Receber avisos de OS no celular?"
+    function pushConvite() {
+      var slot = document.getElementById('push-convite-slot');
+      if (!slot || !_sessao || slot.firstChild || !pushSuportado() || Notification.permission !== 'default' || pushPref()) return;
+      try { if (localStorage.getItem('ex-push-convite')) return; } catch (e) { return; }
+      function lembra() { try { localStorage.setItem('ex-push-convite', '1'); } catch (e) { } slot.innerHTML = ''; }
+      slot.innerHTML = '<div class="push-convite" role="region" aria-label="Convite para ativar avisos"><div class="pc-tx"><b>Receber avisos de OS no celular?</b></div>'
+        + '<button type="button" id="pc-ativar" class="btn btn-p">Ativar</button><button type="button" id="pc-fechar" class="btn btn-s">Agora não</button></div>';
+      document.getElementById('pc-ativar').onclick = function () { lembra(); pushAtivar(); };
+      document.getElementById('pc-fechar').onclick = function () { lembra(); };
+    }
+
+    // ════════════════════════════════════════════════════════════
     // SERVICE WORKER + INIT
     // ════════════════════════════════════════════════════════════
     if ('serviceWorker' in navigator) {
@@ -7898,7 +8481,7 @@
 
     (async function initApp() {
       try {
-        carregarTema(); capturarLinkEq();
+        carregarTema(); capturarLinkEq(); capturarLinkAviso();
         await authCarregar();
         var tec = await cacheGet('auth:tecnico');
         if (_auth && tec && tec.id && tec.user_id === _auth.user_id) {
