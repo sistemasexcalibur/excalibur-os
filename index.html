@@ -3358,6 +3358,30 @@
         });
       } catch (e) { console.warn('[cache] get "' + k + '":', e.message); return undefined; }
     }
+    async function cacheGetTs(k) {
+      try {
+        var db = await abrirDB();
+        return new Promise(function (res) {
+          var r = db.transaction('cache', 'readonly').objectStore('cache').get(k);
+          r.onsuccess = function (e) { res(e.target.result ? e.target.result.ts : undefined); };
+          r.onerror = function () { res(undefined); };
+        });
+      } catch (e) { return undefined; }
+    }
+    // Aplica um PATCH bem-sucedido às listas em cache (tb:<t> e <t>?...), para que um GET falho não devolva o status velho
+    async function aplicarPatchNoCache(t, id, patch) {
+      try {
+        var db = await abrirDB();
+        var keys = await new Promise(function (r) { var q = db.transaction('cache', 'readonly').objectStore('cache').getAllKeys(); q.onsuccess = function (e) { r(e.target.result || []); }; q.onerror = function () { r([]); }; });
+        for (var i = 0; i < keys.length; i++) {
+          var k = String(keys[i]); if (k !== 'tb:' + t && k.indexOf(t + '?') !== 0) continue;
+          var v = await cacheGet(k); if (!Array.isArray(v)) continue;
+          var mudou = false;
+          var nv = v.map(function (x) { if (x && x.id == id) { mudou = true; return Object.assign({}, x, patch); } return x; });
+          if (mudou) await cacheSet(k, nv);
+        }
+      } catch (e) { }
+    }
     async function cacheSet(k, v) {
       try {
         var db = await abrirDB();
@@ -3635,6 +3659,7 @@
     async function sbPatch(t, id, b) {
       var r = await sbFetch(SB + '/rest/v1/' + t + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: H, body: JSON.stringify(b) });
       if (!r.ok) { var er = new Error(await r.text()); er.status = r.status; throw er; }
+      if (t === 'atendimentos') await aplicarPatchNoCache(t, id, b);
       return r.json();
     }
     async function sbDelete(t, f) {
@@ -3996,6 +4021,13 @@
         await sbFetch(SB + '/rest/v1/equipamentos?id=eq.' + encodeURIComponent(eqId) + '&or=(horimetro_atual.is.null,horimetro_atual.lt.' + h + ')', { method: 'PATCH', headers: H, body: JSON.stringify({ horimetro_atual: h }) });
       } catch (e) { console.warn('[horimetro]', e.message); }
     }
+    // Leitura leve do status atual no servidor (lança erro se a rede falhar: o item continua na fila)
+    async function statusServidor(id) {
+      var r = await sbFetch(SB + '/rest/v1/atendimentos?select=id,status,atualizado_em&id=eq.' + encodeURIComponent(id), { headers: H });
+      if (!r.ok) throw new Error(await r.text());
+      var j = await r.json(); return (j && j[0]) || null;
+    }
+    function statusFinal(sv) { return !!sv && (sv.status === 'concluido' || sv.status === 'cancelada'); }
     async function sincronizarFila() {
       if (!navigator.onLine) { toast('Sem conexão com a internet', 'warning'); return; }
       if (!_auth) await authCarregar();
@@ -4029,10 +4061,19 @@
             await sbPatch('atendimentos', pkg.updateId, pkg.patch);
             await filaDelete(pkg.id); ok++; continue;
           }
-          var at;
+          var at, svPkg = null;
+          if (pkg.updateId) {
+            // Proteção: nunca desfazer cancelamento/conclusão do servidor com um pacote de edição antigo
+            svPkg = await statusServidor(pkg.updateId);
+            if (statusFinal(svPkg) && !(pkg.atendimento && pkg.atendimento.reaberta_em)) {
+              console.warn('[sync] pacote de edição descartado: a OS já está "' + svPkg.status + '" no servidor', pkg.updateId);
+              await cacheDel('rascunho:' + pkg.updateId); await filaDelete(pkg.id); continue;
+            }
+          }
           if (pkg.updateId) {
             // OS JÁ EXISTE no servidor → ATUALIZA (não cria duplicata)
             var du = Object.assign({}, pkg.atendimento);
+            if (du.status === 'rascunho' && svPkg && svPkg.status !== 'rascunho') delete du.status;   // nunca volta para rascunho
             delete du.id; delete du._pendente; delete du.numero_os;  // número nunca muda
             ['tecnico_id', 'cliente_id', 'equipamento_id', 'hora_chegada', 'hora_saida', 'horimetro_hodometro', 'local_atendimento', 'nome_responsavel_cliente'].forEach(function (f) { if (!du[f]) du[f] = null; });
             await sbPatch('atendimentos', pkg.updateId, du);
@@ -4081,7 +4122,10 @@
             var at2 = (await sbPost('atendimentos', de2))[0];
             alvoId = at2.id;
           } else {
-            // Já existe no servidor → ATUALIZAR a mesma OS
+            // Já existe no servidor → ATUALIZAR a mesma OS (mas nunca sobre uma OS já finalizada/cancelada)
+            var sv2 = await statusServidor(idLocal);
+            if (statusFinal(sv2)) { console.warn('[sync] rascunho local descartado: a OS já está "' + sv2.status + '" no servidor', idLocal); await cacheDel(chave); continue; }
+            if (sv2 && sv2.status !== 'rascunho') delete de2.status;   // nunca rebaixa para rascunho
             delete de2.numero_os;
             await sbPatch('atendimentos', idLocal, de2);
             alvoId = idLocal;
@@ -4804,20 +4848,33 @@
             req.onsuccess = function (e) { r(e.target.result || []); }; req.onerror = function () { r([]); };
           });
         } catch (e) { }
-        var rascsLocais = [];
+        var rascsLocais = [], tsRasc = {};
         for (var ki = 0; ki < todasChaves.length; ki++) {
           var k2 = String(todasChaves[ki]);
           if (k2.startsWith('rascunho:')) {
             var rp = await cacheGet(k2);
-            if (rp && rp.atendimento && rp.atendimento.id) rascsLocais.push(rp.atendimento);
+            if (rp && rp.atendimento && rp.atendimento.id) { rascsLocais.push(rp.atendimento); tsRasc[rp.atendimento.id] = await cacheGetTs(k2); }
           }
         }
+        // O servidor é a verdade: rascunho local só vale para OS ainda não finalizada no servidor e mais nova que ela
+        var srvPorId = {}; d.forEach(function (a) { srvPorId[a.id] = a; });
+        rascsLocais = rascsLocais.filter(function (r) {
+          var sv = srvPorId[r.id]; if (!sv) return true;                      // só local (RASC_/OFFLINE_)
+          if (sv.status === 'concluido' || sv.status === 'cancelada') { cacheDel('rascunho:' + r.id); return false; }   // resíduo: descarta
+          var tsSv = sv.atualizado_em ? Date.parse(sv.atualizado_em) : NaN;
+          return !isNaN(tsSv) && tsRasc[r.id] != null && tsRasc[r.id] > tsSv;
+        });
         // OS finalizadas offline aguardando envio (fila IndexedDB)
         var filaLocais = [], cancPend = {};
         try {
           var filaPend = await filaGetAll();
           filaPend.forEach(function (pkg) {
             if (pkg && (pkg.cancelar || pkg.patchOS) && pkg.updateId) cancPend[pkg.updateId] = Object.assign(cancPend[pkg.updateId] || {}, pkg.patch);
+            else if (pkg && pkg.updateId && pkg.atendimento) {      // edição feita pelo formulário offline: aplica status e campos ao card até sincronizar
+              var ed = Object.assign({}, pkg.atendimento); ['id', 'numero_os', '_pendente', 'assinatura_tecnico', 'assinatura_cliente', 'updateId'].forEach(function (c) { delete ed[c]; });
+              Object.keys(ed).forEach(function (c) { if (c.charAt(0) === '_') delete ed[c]; });
+              cancPend[pkg.updateId] = Object.assign(cancPend[pkg.updateId] || {}, ed);
+            }
             if (pkg && pkg.atendimento && pkg.atendimento.id) filaLocais.push(pkg.atendimento);
           });
         } catch (e) { }
@@ -7148,6 +7205,8 @@
       }
       Object.assign(os, patch);
       if (currentOS && currentOS.id === os.id) Object.assign(currentOS, patch);
+      try { await cacheDel('rascunho:' + os.id); var _as = await cacheGet('autosave:atual'); if (_as && _as.currentOSId === os.id) await limparAutoSave(); } catch (e) { }
+      if (enfileirar) await aplicarPatchNoCache('atendimentos', os.id, patch);
       toast(enfileirar ? 'OS cancelada no aparelho — será enviada quando houver conexão' : 'OS cancelada', enfileirar ? 'warning' : 'success', 4500);
       if (document.getElementById('scr-relatorio').classList.contains('active')) showRelatorio(os); else { try { aplicarFiltros(); } catch (e) { } showDash(); }
     }
