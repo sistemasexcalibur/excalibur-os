@@ -306,24 +306,31 @@
       letter-spacing: .14em
     }
 
-    @media(max-width:420px) {
-      .hdr-logo-text div:last-child {
-        display: none
-      }
-
+    @media(max-width:480px) {
       .hdr-logo img {
         width: 30px;
         height: 30px
       }
 
-      .hdr-logo-text div:first-child {
-        font-size: 13px
-      }
-    }
-
-    @media(max-width:360px) {
       .hdr-logo-text {
-        display: none
+        min-width: 0;
+        overflow: hidden
+      }
+
+      .hdr-logo-text div {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis
+      }
+
+      .hdr-logo-text div:first-child {
+        font-size: 13px;
+        letter-spacing: .06em
+      }
+
+      .hdr-logo-text div:last-child {
+        font-size: 9px;
+        letter-spacing: .03em
       }
     }
 
@@ -348,7 +355,8 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
       z-index: 100;
       box-shadow: 0 -2px 8px rgba(0, 0, 0, .06)
     }
@@ -2309,7 +2317,10 @@
       font-family: var(--mono)
     }
 
+    .ind-kpi .sub { font-size: 12px; color: var(--text-secondary) }
+    .ind-kpi { justify-content: flex-start }
     .ind-kpi .l {
+      min-height: 2.6em;
       font-size: 12px;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -2435,9 +2446,50 @@
       #user-info-dash { flex: 0 0 auto }
       #user-info-dash .user-menu-btn { margin: 0 }
     }
-    @media (max-width: 430px) {
-      .hdr-logo-text { display: none }
+    @media (max-width: 480px) {
+      .sync-pill { position: relative }
+      .sync-pill.so-icone #sync-pill-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+      .hdr-logo { flex: 0 1 auto; min-width: 0 }
     }
+  
+    /* Rodada 7: modais de confirmação e cancelar OS */
+    #app-dialog-overlay .dlg { background: var(--surface); color: var(--text); border-radius: 16px; padding: 22px; max-width: 340px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,.25); max-height: 90vh; overflow-y: auto }
+    .dlg-ic { text-align: center; font-size: 38px; color: var(--accent-text); margin-bottom: 8px; line-height: 1 }
+    .dlg-ic.perigo { color: var(--red-600) }
+    .dlg-t { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 8px }
+    .dlg-m { font-size: 15px; line-height: 1.5; text-align: center; white-space: pre-line; overflow-wrap: anywhere; margin-bottom: 18px }
+    .dlg .lbl { display: block; margin-bottom: 6px; text-align: left }
+    .dlg textarea.inp { min-height: 88px; margin-bottom: 6px; width: 100% }
+    .dlg .fld-err { color: var(--red-600); font-size: 13px; margin-bottom: 10px; text-align: left }
+    .dlg-b { display: flex; gap: 10px; margin-top: 14px }
+    .dlg-b .btn { flex: 1; min-height: 48px }
+    .btn.btn-perigo { background: #B42318 !important; color: #fff !important; border-color: #B42318 !important }
+    .os-top { position: relative }
+    .os-more { margin-left: 4px; flex-shrink: 0 }
+    .btn-cancelar-os { width: 100%; min-height: 48px; margin-top: 18px; background: transparent; color: var(--red-600); border: 1.5px solid var(--red-600); border-radius: var(--radius); font-weight: 700; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px }
+  
+    /* Rodada 8 */
+    html, body { overscroll-behavior-y: none }
+    .picker-list, .picker-sheet, .user-menu, .dlg, #app-dialog-overlay, .picker-overlay, #modal-senha, textarea { overscroll-behavior: contain }
+    .chip-row { overscroll-behavior-x: contain; overscroll-behavior-y: auto }
+    .os-top { align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 4px; min-height: 0 }
+    .os-top .os-more { margin: -6px -8px -6px auto; min-width: 44px; min-height: 44px }
+    .pill-agendada { background: var(--blue-100); color: var(--blue-700) }
+    .os-card.st-agendada { border-left-color: var(--blue-600) }
+    .selo-atraso { background: var(--red-100); color: var(--red-600); border: 1px solid var(--red-600) }
+    .selo-vence { background: var(--amber-100); color: var(--amber-700); border: 1px solid var(--amber-600) }
+    .selo-ok { background: var(--green-100); color: var(--green-700); border: 1px solid var(--green-600) }
+    .selo-prio { background: var(--red-100); color: var(--red-600); border: 1px solid var(--red-600) }
+    .selo-semtec { background: var(--surface-2); color: var(--text); border: 1px dashed var(--text-secondary) }
+    .selo-agenda, .selo-prio-n { background: var(--blue-100); color: var(--blue-700); border: 1px solid var(--blue-600) }
+    .os-selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+    .btn-pegar, .ag-ini { width: 100%; min-height: 44px; margin-top: 10px }
+    .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
+    .seg-b { min-height: 48px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer }
+    .seg-b.on { background: var(--accent-btn, var(--accent-600)); color: #fff; border-color: transparent }
+    .opc { font-weight: 400; color: var(--text-secondary) }
+    .req { color: var(--red-600) }
+    input[type="datetime-local"].inp { min-height: 48px }
   </style>
 </head>
 
@@ -2589,6 +2641,7 @@
     </div>
     <div class="bnav">
       <button class="bnav-btn active" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn" onclick="showCadastros('clientes')"><i class="ti ti-database"></i>Cadastros</button>
     </div>
     <button type="button" class="btn btn-p btn-nova-os fab" onclick="showNova()" aria-label="Nova OS"><i
@@ -2599,7 +2652,7 @@
   <div id="scr-nova" class="screen">
     <div class="hdr no-print">
       <div style="display:flex;align-items:center;gap:10px">
-        <button class="hdr-icon-btn" onclick="showDash()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+        <button class="hdr-icon-btn" onclick="voltarNova()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
         <div>
           <div
             style="font-size:12px;color:var(--accent-text);font-weight:600;text-transform:uppercase;letter-spacing:.1em">
@@ -2671,6 +2724,7 @@
     <div id="cad-list" style="padding:16px;padding-bottom:150px"></div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn active"><i class="ti ti-database"></i>Cadastros</button>
     </div>
   </div>
@@ -2857,6 +2911,7 @@
     <div id="ficha-cli-body" class="ficha-body"></div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn active" onclick="showCadastros('clientes',true)"><i class="ti ti-database"></i>Cadastros</button>
     </div>
   </div>
@@ -2875,6 +2930,7 @@
     <div id="ficha-eq-body" class="ficha-body"></div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn active" onclick="showCadastros('equipamentos',true)"><i
           class="ti ti-database"></i>Cadastros</button>
     </div>
@@ -2894,6 +2950,7 @@
     <div id="ficha-tec-body" class="ficha-body"></div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn active" onclick="showCadastros('tecnicos',true)"><i class="ti ti-database"></i>Cadastros</button>
     </div>
   </div>
@@ -2946,6 +3003,38 @@
   </div>
 
   <!-- INDICADORES (admin) -->
+  <!-- AGENDA -->
+  <div id="scr-agenda" class="screen" style="padding-top:60px">
+    <div class="hdr">
+      <button class="hdr-icon-btn" onclick="showDash()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <div class="hdr-title" id="agenda-titulo">Agenda</div>
+      <span style="width:48px;flex-shrink:0"></span>
+    </div>
+    <div style="padding:16px;padding-bottom:calc(200px + env(safe-area-inset-bottom, 0px))">
+      <button type="button" id="btn-agendar-os" class="btn btn-p" style="width:100%;min-height:48px;margin-bottom:12px" onclick="showAgendar()"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Agendar OS</button>
+      <div class="chip-row" id="agenda-filtro" style="display:none"></div>
+      <div id="agenda-corpo" aria-live="polite"></div>
+    </div>
+    <div class="bnav">
+      <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn active" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
+      <button class="bnav-btn" onclick="showCadastros('clientes')"><i class="ti ti-database"></i>Cadastros</button>
+    </div>
+  </div>
+
+  <!-- AGENDAR OS -->
+  <div id="scr-agendar" class="screen" style="padding-top:60px">
+    <div class="hdr">
+      <button class="hdr-icon-btn" onclick="showAgenda()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <div class="hdr-title">Agendar OS</div>
+      <span style="width:48px;flex-shrink:0"></span>
+    </div>
+    <div style="padding:16px;padding-bottom:40px">
+      <div id="agendar-corpo"></div>
+    </div>
+  </div>
+
+
   <div id="scr-indicadores" class="screen" style="padding-top:60px">
     <div class="hdr">
       <button class="hdr-icon-btn" onclick="showDash()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
@@ -2958,6 +3047,7 @@
     </div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn" onclick="showCadastros('clientes')"><i class="ti ti-database"></i>Cadastros</button>
     </div>
   </div>
@@ -2981,6 +3071,7 @@
     <div id="historico-list" style="padding:16px;padding-bottom:150px"></div>
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn active"><i class="ti ti-database"></i>Cadastros</button>
     </div>
   </div>
@@ -3059,13 +3150,15 @@
     function abrirSelForm(fld, titulo) {
       var opts = (window._selOpts && window._selOpts[fld]) || [];
       var nova = fld === 'equipamento_id' ? { label: '+ Novo equipamento', fn: function () { abrirCadastroRapido('equipamento'); } } : null;
-      abrirPickerOpcoes(titulo, opts, formData[fld] || '', function (v) {
+      abrirPickerOpcoes(titulo, opts, (fld === 'tecnico_id' && formData.tecnico_id === null) ? '__sem' : (formData[fld] || ''), function (v) {
+        if (fld === 'tecnico_id' && v === '__sem') v = null;
         formData[fld] = v;
+        if (fld === 'tipo_manutencao' && formData._prazoAuto) { formData.prazo_em = prazoSugerido(v); autoSalvar(); renderStep(); return; }
         autoSalvar();
         var lbl = 'Selecione...';
         for (var i = 0; i < opts.length; i++) { if (opts[i].value === v) { lbl = opts[i].label; break; } }
         var el = document.getElementById('selbtn-' + fld);
-        if (el) { el.textContent = lbl; el.className = v ? '' : 'ph'; }
+        if (el) { el.textContent = (fld === 'tecnico_id' && v === null) ? 'Sem técnico (fila geral)' : lbl; el.className = (v || v === null) ? '' : 'ph'; }
       }, fld === 'equipamento_id', nova);
     }
     function aplicarClienteEscolhido(v) {
@@ -3146,6 +3239,7 @@
     var _FILTRO_STATUS = [
       { value: 'todos', label: 'Todos' }, { value: 'rascunho', label: 'Rascunho' },
       { value: 'em_andamento', label: 'Em andamento' }, { value: 'concluido', label: 'Concluído' },
+      { value: 'agendada', label: 'Agendada' },
       { value: 'pendente_peca', label: 'Aguard. peça' }, { value: 'aguardando_aprovacao', label: 'Aguard. aprovação' },
       { value: 'cancelada', label: 'Cancelada' }
     ];
@@ -3687,17 +3781,66 @@
         ov.querySelector('#modal-campo-skip').onclick = function () { fim(null); };
       });
     }
-    function confirmar(msg, sim, nao) {
-      sim = sim || 'Confirmar'; nao = nao || 'Cancelar';
+    // Modal acessível de confirmação (foco preso, Esc / clique fora = voltar, botões >= 44px).
+    // o: { titulo, msg, sim, nao, perigo, campo:{label, placeholder, min} } → true/false, ou o texto do campo (string) quando há campo
+    var _modalAberto = false;
+    function modalA11y(o) {
       return new Promise(function (resolve) {
+        var origem = document.activeElement;
         var ov = document.createElement('div');
         ov.id = 'app-dialog-overlay';
-        ov.innerHTML = '<div style="background:var(--surface);border-radius:16px;padding:24px;max-width:320px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.2)"><div style="text-align:center;margin-bottom:16px"><i class="ti ti-help-circle" style="font-size:40px;color:var(--accent-text)"></i></div><div style="font-size:15px;color:var(--text);margin-bottom:20px;text-align:center;line-height:1.5;white-space:pre-line;word-break:break-word">' + esc(msg) + '</div><div style="display:flex;gap:10px"><button id="d-no" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-secondary);font-size:14px;font-weight:600;cursor:pointer">' + esc(nao) + '</button><button id="d-yes" style="flex:1;padding:12px;border:none;border-radius:10px;background:var(--accent-600);color:var(--surface);font-size:14px;font-weight:600;cursor:pointer">' + esc(sim) + '</button></div></div>';
+        var perigo = !!o.perigo, ic = perigo ? 'ti-alert-triangle' : 'ti-help-circle';
+        var h = '<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-m">'
+          + '<div class="dlg-ic' + (perigo ? ' perigo' : '') + '"><i class="ti ' + ic + '" aria-hidden="true"></i></div>'
+          + (o.titulo ? '<div class="dlg-t" id="dlg-t">' + esc(o.titulo) + '</div>' : '<div id="dlg-t" hidden>Confirmação</div>')
+          + '<div class="dlg-m" id="dlg-m">' + esc(o.msg || '') + '</div>';
+        if (o.campo) h += '<label class="lbl" for="dlg-campo">' + esc(o.campo.label || 'Motivo') + '</label><textarea id="dlg-campo" class="inp" rows="3" maxlength="300" placeholder="' + esc(o.campo.placeholder || '') + '" aria-describedby="dlg-err"></textarea><div class="fld-err" id="dlg-err" role="alert" style="display:none"></div>';
+        h += '<div class="dlg-b"><button type="button" id="d-no" class="btn btn-s">' + esc(o.nao || 'Voltar') + '</button>'
+          + '<button type="button" id="d-yes" class="btn ' + (perigo ? 'btn-d btn-perigo' : 'btn-p') + '">' + esc(o.sim || 'Confirmar') + '</button></div></div>';
+        ov.innerHTML = h;
         document.body.appendChild(ov);
         requestAnimationFrame(function () { ov.classList.add('show'); });
-        ov.querySelector('#d-yes').onclick = function () { ov.remove(); resolve(true); };
-        ov.querySelector('#d-no').onclick = function () { ov.remove(); resolve(false); };
+        var campo = ov.querySelector('#dlg-campo');
+        function foc() { return Array.prototype.slice.call(ov.querySelectorAll('button,textarea')); }
+        function fim(v) {
+          document.removeEventListener('keydown', tecla, true); ov.remove();
+          var alvo = origem;
+          function visivel(el) {
+            if (!el || !document.body.contains(el) || el.disabled || !el.getClientRects().length) return false;
+            for (var n = el; n && n.nodeType === 1; n = n.parentElement) { var cs = getComputedStyle(n); if (cs.visibility === 'hidden' || cs.display === 'none') return false; }
+            return true;
+          }
+          if (alvo === document.body || alvo === document.documentElement) alvo = (o.foco && document.getElementById(o.foco)) || alvo;
+          if (!visivel(alvo) || alvo === document.body || (alvo.id === 'btn-logout')) alvo = document.getElementById('btn-user-menu') || document.querySelector('.screen.active button');
+          if (alvo) try { alvo.focus(); } catch (e) { }
+          resolve(v);
+        }
+        function tecla(ev) {
+          if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fim(false); return; }
+          if (ev.key !== 'Tab') return;
+          var l = foc(), i = l.indexOf(document.activeElement);
+          if (ev.shiftKey) { if (i <= 0) { ev.preventDefault(); l[l.length - 1].focus(); } }
+          else if (i === -1 || i === l.length - 1) { ev.preventDefault(); l[0].focus(); }
+        }
+        document.addEventListener('keydown', tecla, true);
+        ov.onclick = function (e) { if (e.target === ov) fim(false); };
+        ov.querySelector('#d-no').onclick = function () { fim(false); };
+        ov.querySelector('#d-yes').onclick = function () {
+          if (campo) {
+            var v = campo.value.trim(), min = o.campo.min || 1, er = ov.querySelector('#dlg-err');
+            if (v.length < min) { er.textContent = 'Informe o motivo (mínimo de ' + min + ' caracteres).'; er.style.display = 'block'; campo.setAttribute('aria-invalid', 'true'); campo.focus(); return; }
+            fim(v); return;
+          }
+          fim(true);
+        };
+        setTimeout(function () { try { (campo || (perigo ? ov.querySelector('#d-no') : ov.querySelector('#d-yes'))).focus(); } catch (e) { } }, 30);
       });
+    }
+    function confirmar(msg, sim, nao, opc) {
+      sim = sim || 'Confirmar'; nao = nao || 'Voltar'; if (nao === 'Cancelar') nao = 'Voltar';
+      opc = opc || {};
+      var perigo = opc.perigo != null ? !!opc.perigo : /^(sim, )?(excluir|remover|descartar|sair|cancelar os|limpar|inativar|desativar|apagar)/i.test(sim);
+      return modalA11y({ titulo: opc.titulo || '', msg: msg, sim: sim, nao: nao, perigo: perigo, foco: opc.foco });
     }
 
     // ════════════════════════════════════════════════════════════
@@ -3738,7 +3881,7 @@
       else if (n > 0) { st = 'pend'; icone = 'ti-cloud-upload'; texto = 'Aguardando envio'; }
       else if (!navigator.onLine) { st = 'off'; icone = 'ti-cloud-off'; texto = 'Offline'; }
       else { st = 'ok'; icone = 'ti-cloud-check'; texto = 'Sincronizado'; }
-      pill.className = 'sync-pill sync-' + st;
+      pill.className = 'sync-pill sync-' + st + (n > 0 ? ' so-icone' : '');
       if (ico) ico.className = 'ti ' + icone;
       if (txt) txt.textContent = texto;
       pill.setAttribute('data-state', st);
@@ -3750,6 +3893,7 @@
       if (!navigator.onLine) { toast('Sem conexão — as OS ficam salvas no aparelho e são enviadas quando a internet voltar', 'warning', 4500); return; }
       var c = await contarPendentes();
       if (c.total === 0) { toast('Tudo sincronizado', 'success', 2000); return; }
+      if (window._pendFalhas > 0 && !await confirmar('Tentar enviar agora os ' + c.total + ' item' + (c.total > 1 ? 's' : '') + ' pendente' + (c.total > 1 ? 's' : '') + ' (incluindo os que falharam)?', 'Enviar agora', 'Voltar')) return;
       window._syncFalha = false;
       sincronizarFila();
     }
@@ -3820,6 +3964,10 @@
       for (var i = 0; i < p.length; i++) {
         var pkg = p[i];
         try {
+          if ((pkg.cancelar || pkg.patchOS) && pkg.updateId) {      // cancelamento / atribuição de OS feitos offline
+            await sbPatch('atendimentos', pkg.updateId, pkg.patch);
+            await filaDelete(pkg.id); ok++; continue;
+          }
           var at;
           if (pkg.updateId) {
             // OS JÁ EXISTE no servidor → ATUALIZA (não cria duplicata)
@@ -3907,7 +4055,7 @@
       var extra = show ? 40 : 0;
       document.documentElement.style.setProperty('--stk-top', 'calc(' + (60 + extra) + 'px + env(safe-area-inset-top,0px))');
       try { atualizarResumo(); } catch (e) { }
-      ['scr-dash', 'scr-cadastros', 'scr-form-cli', 'scr-form-eq', 'scr-form-tec', 'scr-historico', 'scr-ficha-cli', 'scr-ficha-eq', 'scr-ficha-tec', 'scr-indicadores'].forEach(function (id) {
+      ['scr-dash', 'scr-cadastros', 'scr-form-cli', 'scr-form-eq', 'scr-form-tec', 'scr-historico', 'scr-ficha-cli', 'scr-ficha-eq', 'scr-ficha-tec', 'scr-indicadores', 'scr-agenda', 'scr-agendar'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.style.setProperty('padding-top', 'calc(' + (60 + extra) + 'px + env(safe-area-inset-top,0px))', 'important');
       });
@@ -3937,11 +4085,12 @@
     // Mapa de transições de status da OS (de → {para: ação})
     const TRANSICOES = {
       novo: { em_andamento: 'Iniciar', concluido: 'Concluir', pendente_peca: 'Pausar', aguardando_aprovacao: 'Pausar' },
+      agendada: { em_andamento: 'Iniciar atendimento', cancelada: 'Cancelar' },
       rascunho: { em_andamento: 'Iniciar', cancelada: 'Cancelar' },
       em_andamento: { pendente_peca: 'Pausar', aguardando_aprovacao: 'Pausar', concluido: 'Concluir', cancelada: 'Cancelar' },
       pendente_peca: { em_andamento: 'Retomar', cancelada: 'Cancelar' },
       aguardando_aprovacao: { em_andamento: 'Retomar', cancelada: 'Cancelar' },
-      concluido: { em_andamento: 'Reabrir' },   // somente administrador (concluída nunca vira cancelada)
+      concluido: { em_andamento: 'Reabrir', cancelada: 'Cancelar' },   // somente administrador
       cancelada: {}                          // estado final
     };
     // Estados alcançáveis a partir da origem em até 2 passos (ex.: Retomar + Concluir na mesma edição)
@@ -4009,6 +4158,7 @@
     function badge(s) {
       var m = {
         rascunho: { l: 'Rascunho', cls: 'pill-rascunho' },
+        agendada: { l: 'Agendada', cls: 'pill-agendada' },
         em_andamento: { l: 'Em andamento', cls: 'pill-andamento' },
         concluido: { l: 'Concluído', cls: 'pill-concluido' },
         pendente_peca: { l: 'Aguard. peça', cls: 'pill-pendente' },
@@ -4028,13 +4178,14 @@
     // ════════════════════════════════════════════════════════════
 
     // ── Exportar histórico do equipamento em CSV (admin) ──
-    function downloadHistorico() {
+    async function downloadHistorico() {
       var d = window._histData || [];
       if (!d.length) { toast('Nenhum registro para exportar', 'info'); return; }
+      if (!await confirmar('Baixar o histórico (' + d.length + ' registro' + (d.length > 1 ? 's' : '') + ') em CSV neste aparelho?', 'Baixar CSV', 'Voltar')) return;
       var nomeEq = (document.getElementById('hist-title') || {}).textContent || 'equipamento';
       var slug = nomeEq.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
       var TIPOS = { corretiva: 'Corretiva', preventiva: 'Preventiva', emergencial: 'Emergencial', inspecao: 'Inspecao' };
-      var STATUS = { concluido: 'Concluido', em_andamento: 'Em andamento', rascunho: 'Rascunho', pendente_peca: 'Pendente peca', aguardando_aprovacao: 'Aguardando aprovacao' };
+      var STATUS = { agendada: 'Agendada', concluido: 'Concluido', em_andamento: 'Em andamento', rascunho: 'Rascunho', pendente_peca: 'Pendente peca', aguardando_aprovacao: 'Aguardando aprovacao' };
       var cols = ['OS', 'Data', 'Tipo', 'Status', 'Tecnico', 'Horimetro/Km', 'Hora Chegada', 'Hora Saida',
         'Problema Relatado', 'Diagnostico', 'Servicos Executados', 'Pecas Substituidas', 'Observacoes', 'Recomendacoes'];
       // Células iniciadas por = + - @ TAB CR viram fórmula no Excel/Sheets → prefixo ' neutraliza
@@ -4348,8 +4499,9 @@
     async function fazerLogout() {
       fecharMenuUsuario();
       var c = await contarPendentes();
+      if (c.total === 0) { if (!await confirmar('Sair da conta?', 'Sair', 'Voltar', { foco: 'btn-user-menu' })) return; }
       if (c.total > 0) {
-        var ok = await confirmar('Há ' + c.total + ' item' + (c.total > 1 ? 's' : '') + ' não enviado' + (c.total > 1 ? 's' : '') + '. Sair mesmo assim?\nEles continuam salvos neste aparelho e serão enviados quando você entrar de novo.', 'Sair', 'Cancelar');
+        var ok = await confirmar('Há ' + c.total + ' item' + (c.total > 1 ? 's' : '') + ' não enviado' + (c.total > 1 ? 's' : '') + '. Sair mesmo assim?\nEles continuam salvos neste aparelho e serão enviados quando você entrar de novo.', 'Sair', 'Voltar', { foco: 'btn-user-menu' });
         if (!ok) return;
       }
       pararAutoRefresh();
@@ -4392,6 +4544,7 @@
       if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false');
     }
     function atualizarHeaderUsuario() {
+      document.querySelectorAll('.lbl-agenda').forEach(function (e) { e.textContent = isAdmin() ? 'Agenda' : 'Minha agenda'; });
       var el = document.getElementById('user-info-dash');
       if (!el || !_sessao) return;
       var adm = !!_sessao.isAdmin;
@@ -4559,13 +4712,14 @@
         catch (e) { dialogo(await mensagemErroSalvar(e, 'x', {}), 'error'); }
       }, false);
     }
-    async function alternarAtivoTec(t) {
+    async function alternarAtivoTec(t, jaConfirmado) {
       var reativar = t.ativo === false, nome = t.nome || 'este técnico';
       if (!reativar && await bloqueiaTecnico(t, 'desativar')) return;
+      if (!jaConfirmado && !await confirmar((reativar ? 'Ativar' : 'Desativar') + ' o técnico "' + nome + '"?' + (reativar ? '' : '\nEle não poderá mais entrar no app.'), reativar ? 'Ativar' : 'Desativar', 'Voltar', { perigo: !reativar })) return;
       try {
         await sbPatch('tecnicos', t.id, { ativo: !!reativar }); _aplicarTecLocal(t.id, { ativo: !!reativar });
         if (reativar) toast('Técnico ativado', 'success');
-        else toast('Técnico desativado', 'warning', 6500, { label: 'Desfazer', fn: function () { alternarAtivoTec(_tecById(t.id) || t); } });
+        else toast('Técnico desativado', 'warning', 6500, { label: 'Desfazer', fn: function () { alternarAtivoTec(_tecById(t.id) || t, true); } });
         refrescarAposTec(t.id);
       } catch (e) { dialogo(await mensagemErroSalvar(e, 'x', {}), 'error'); }
     }
@@ -4581,7 +4735,7 @@
       catch (e) { dialogo(ehErroRede(e) ? 'Sem conexão. Não é possível verificar os vínculos agora.' : 'Não foi possível verificar os vínculos: ' + jsonErro(e), 'error'); return; }
       if (nOS) {
         var okI = await confirmar('"' + nome + '" tem ' + nOS + ' OS vinculada' + (nOS > 1 ? 's' : '') + ' e não pode ser excluído.\nDeseja DESATIVAR? O histórico é mantido.', 'Desativar', 'Cancelar');
-        if (okI) { var tt = _tecById(id); if (tt) await alternarAtivoTec(tt); }
+        if (okI) { var tt = _tecById(id); if (tt) await alternarAtivoTec(tt, true); }
         return;
       }
       var ok1 = await confirmar('Excluir o técnico "' + nome + '"?', 'Sim, excluir', 'Cancelar');
@@ -4664,10 +4818,11 @@
           }
         }
         // OS finalizadas offline aguardando envio (fila IndexedDB)
-        var filaLocais = [];
+        var filaLocais = [], cancPend = {};
         try {
           var filaPend = await filaGetAll();
           filaPend.forEach(function (pkg) {
+            if (pkg && (pkg.cancelar || pkg.patchOS) && pkg.updateId) cancPend[pkg.updateId] = Object.assign(cancPend[pkg.updateId] || {}, pkg.patch);
             if (pkg && pkg.atendimento && pkg.atendimento.id) filaLocais.push(pkg.atendimento);
           });
         } catch (e) { }
@@ -4687,7 +4842,8 @@
         // Supabase list: substituir por versão local se houver edição offline pendente
         var listaFinal = d.map(function (a) {
           var local = rascsLocais.find(function (r) { return r.id === a.id; });
-          return local || a;
+          var base = local || a;
+          return cancPend[a.id] ? Object.assign({}, base, cancPend[a.id]) : base;
         });
         // Locais puros primeiro, depois os do Supabase
         todosAtendimentos = somenteLocais.concat(listaFinal);
@@ -4794,23 +4950,25 @@
       var tE = { corretiva: 'ti-tool', preventiva: 'ti-calendar-event', emergencial: 'ti-alert-triangle', inspecao: 'ti-clipboard-check' };
       var ic = Object.prototype.hasOwnProperty.call(tE, a.tipo_manutencao) ? tE[a.tipo_manutencao] : 'ti-clipboard-check';
       var equip = a.equipamentos ? esc(a.equipamentos.tipo) + ' ' + esc(a.equipamentos.marca) : 'Equipamento';
-      var stCls = /^(concluido|em_andamento|pendente_peca|aguardando_aprovacao|rascunho|cancelada)$/.test(a.status) ? a.status : 'aguardando_aprovacao';
+      var stCls = /^(concluido|em_andamento|pendente_peca|aguardando_aprovacao|rascunho|cancelada|agendada)$/.test(a.status) ? a.status : 'aguardando_aprovacao';
       var urg = a.tipo_manutencao === 'emergencial';
       var local = /^(OFFLINE_|RASC_)/.test(String(a.id || '')) || !!a._pendente;
       var h = '<div class="card os-card st-' + stCls + (urg ? ' urgente' : '') + '" role="button" tabindex="0" data-idx="' + i + '" onclick="openOSIdx(+this.dataset.idx)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openOSIdx(+this.dataset.idx)}">';
-      h += '<div class="os-top"><span class="os-num">' + esc(a.numero_os) + '</span>' + badge(a.status) + '</div>';
+      h += '<div class="os-top"><span class="os-num">' + esc(a.numero_os) + '</span>' + badge(a.status) + '<button type="button" class="cad-more os-more" aria-haspopup="dialog" aria-label="Mais ações da OS ' + esc(a.numero_os) + '" data-idx="' + i + '" onclick="event.stopPropagation();abrirMenuOS(+this.dataset.idx)" onkeydown="event.stopPropagation()"><i class="ti ti-dots-vertical" aria-hidden="true"></i></button></div>';
       h += '<div class="os-equip"><i class="ti ' + ic + '" style="margin-right:6px;color:var(--text-secondary)" aria-hidden="true"></i>' + equip + '</div>';
       h += '<div class="os-meta">';
       h += '<span><i class="ti ti-building" style="margin-right:3px" aria-hidden="true"></i>' + (a.clientes ? esc(a.clientes.nome) : '—') + '</span>';
-      h += '<span><i class="ti ti-user" style="margin-right:3px" aria-hidden="true"></i>' + (a.tecnicos ? esc(a.tecnicos.nome) : '—') + '</span>';
+      h += '<span><i class="ti ti-user" style="margin-right:3px" aria-hidden="true"></i>' + (a.tecnicos ? esc(a.tecnicos.nome) : (a.tecnico_id ? '—' : 'Sem técnico')) + '</span>';
       h += '<span><i class="ti ti-calendar" style="margin-right:3px" aria-hidden="true"></i>' + esc(formatarDataBR(a.data_atendimento)) + '</span>';
       h += '</div>';
-      if (urg || local) {
-        h += '<div class="os-selos">';
+      var extra = selosOS(a);
+      if (urg || local || extra) {
+        h += '<div class="os-selos">' + extra;
         if (urg) h += '<span class="selo selo-urgente"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Urgente</span>';
         if (local) h += '<span class="selo selo-envio"><i class="ti ti-cloud-upload" aria-hidden="true"></i>Aguardando envio</span>';
         h += '</div>';
       }
+      if (osAberta(a) && !a.tecnico_id && !isAdmin() && tecnicoIdSessao() && !local) h += '<button type="button" class="btn btn-p btn-pegar" data-idx="' + i + '" onclick="event.stopPropagation();pegarOSIdx(+this.dataset.idx)" onkeydown="event.stopPropagation()">Pegar esta OS</button>';
       return h + '</div>';
     }
     function renderAtendimentos(d) {
@@ -4875,6 +5033,7 @@
           return true;
         });
       }
+      if (filtros.ids || filtros.status !== 'todos' || filtros.meus) d.sort(cmpUrgencia);
       renderAtendimentos(d);
       atualizarChips();
     }
@@ -5702,6 +5861,7 @@
     // Inativar não pede confirmação: avisa com "Desfazer" (reativar) por alguns segundos
     async function alternarAtivo(tabela, id, nome, reativar, jaConfirmado) {
       var rot = { clientes: 'Cliente', equipamentos: 'Equipamento' }[tabela] || 'Cadastro';
+      if (!jaConfirmado && !await confirmar((reativar ? 'Reativar ' : 'Inativar ') + rot.toLowerCase() + ' "' + nome + '"?' + (reativar ? '' : '\nEle deixa de aparecer nas buscas; o histórico é mantido.'), reativar ? 'Reativar' : 'Inativar', 'Voltar', { perigo: !reativar })) return;
       try {
         await sbPatch(tabela, id, { ativo: !!reativar });
         var it = tabela === 'clientes' ? _cliById(id) : _eqById(id); if (it) it.ativo = !!reativar;
@@ -6165,8 +6325,8 @@
       step = 0; fotos = []; currentOSId = null;
       checklist = CK.map(function (c, i) { return Object.assign({}, c, { resultado: 'ok', observacao: '', ordem: i }); });
       statusOrigem = 'novo'; checklistIncerto = false;
-      formData = { tecnico_id: (!isAdmin() && tecnicoIdSessao()) || '', cliente_id: '', equipamento_id: '', local_atendimento: '', data_atendimento: hojeISO(), hora_chegada: new Date().toTimeString().slice(0, 5), hora_saida: '', horimetro_hodometro: '', tipo_manutencao: 'corretiva', status: 'concluido', problema_relatado: '', diagnostico_tecnico: '', servicos_executados: '', pecas_substituidas: '', observacoes: '', recomendacoes: '', nome_responsavel_cliente: '' };
-      try { [tecnicos, clientes] = await Promise.all([sbGet('tecnicos', '?select=id,nome&order=nome'), sbGet('clientes', '?select=id,nome,ativo&order=nome')]); } catch (e) { }
+      formData = { tecnico_id: (!isAdmin() && tecnicoIdSessao()) || '', cliente_id: '', equipamento_id: '', local_atendimento: '', data_atendimento: hojeISO(), hora_chegada: new Date().toTimeString().slice(0, 5), hora_saida: '', horimetro_hodometro: '', tipo_manutencao: 'corretiva', agendada_para: null, prazo_em: prazoSugerido('corretiva'), _prazoAuto: true, prioridade: 'normal', status: 'em_andamento', problema_relatado: '', diagnostico_tecnico: '', servicos_executados: '', pecas_substituidas: '', observacoes: '', recomendacoes: '', nome_responsavel_cliente: '' };
+      try { [tecnicos, clientes] = await Promise.all([sbGet('tecnicos', '?select=id,nome,ativo&order=nome'), sbGet('clientes', '?select=id,nome,ativo&order=nome')]); } catch (e) { }
       equipamentos = [];
       if (!navigator.onLine && (!tecnicos.length || !clientes.length)) { toast('Sem dados cacheados. Abra o app online ao menos uma vez para usar offline.', 'warning', 7000); }
       showScreen('scr-nova'); window.scrollTo(0, 0); renderStep();
@@ -6176,11 +6336,12 @@
       step = 0; fotos = []; currentOSId = os.id; checklistIncerto = false;
       statusOrigem = (os.status === 'rascunho') ? 'rascunho' : (Object.prototype.hasOwnProperty.call(TRANSICOES, os.status) ? os.status : 'em_andamento');
       formData = {
-        tecnico_id: os.tecnico_id || '', cliente_id: os.cliente_id || '', equipamento_id: os.equipamento_id || '',
+        agendada_para: os.agendada_para || null, prazo_em: os.prazo_em || null, prioridade: os.prioridade || 'normal', _prazoAuto: false,
+        tecnico_id: os.tecnico_id || (os.id && ['agendada', 'em_andamento', 'pendente_peca', 'aguardando_aprovacao', 'rascunho'].indexOf(os.status) >= 0 ? null : ''), cliente_id: os.cliente_id || '', equipamento_id: os.equipamento_id || '',
         local_atendimento: os.local_atendimento || '', data_atendimento: os.data_atendimento || hojeISO(),
         hora_chegada: os.hora_chegada || '', hora_saida: os.hora_saida || '', horimetro_hodometro: os.horimetro_hodometro || '',
         tipo_manutencao: os.tipo_manutencao || 'corretiva',
-        status: os.status === 'rascunho' ? 'em_andamento' : (os.status || 'concluido'),
+        status: (os.status === 'rascunho' || os.status === 'agendada') ? 'em_andamento' : (os.status || 'concluido'),
         problema_relatado: os.problema_relatado || '', diagnostico_tecnico: os.diagnostico_tecnico || '',
         servicos_executados: os.servicos_executados || '', pecas_substituidas: os.pecas_substituidas || '',
         observacoes: os.observacoes || '', recomendacoes: os.recomendacoes || '', nome_responsavel_cliente: os.nome_responsavel_cliente || '', assinatura_tecnico: os.assinatura_tecnico || '', assinatura_cliente: os.assinatura_cliente || ''
@@ -6193,7 +6354,7 @@
       if (os.reaberta_por) formData.reaberta_por = os.reaberta_por;
       if (os.total_reaberturas) formData.total_reaberturas = os.total_reaberturas;
       try {
-        [tecnicos, clientes] = await Promise.all([sbGet('tecnicos', '?select=id,nome&order=nome'), sbGet('clientes', '?select=id,nome,ativo&order=nome')]);
+        [tecnicos, clientes] = await Promise.all([sbGet('tecnicos', '?select=id,nome,ativo&order=nome'), sbGet('clientes', '?select=id,nome,ativo&order=nome')]);
         if (os.cliente_id) equipamentos = await sbGet('equipamentos', '?select=id,tipo,marca,modelo,ativo&cliente_id=eq.' + encodeURIComponent(os.cliente_id) + '&order=tipo');
 
         // Rascunho local (RASC_ ou editado offline) — carregar do IndexedDB
@@ -6237,7 +6398,8 @@
     function setCheck(i, k, v) { checklist[i][k] = v; autoSalvar(); renderStep(); }
     function setObs(i, v) { if (checklist[i]) checklist[i].observacao = v; autoSalvar(); }   // sem re-render: não perde o toque seguinte
     function updateFoto(i, k, v) { if (fotos[i]) fotos[i][k] = v; }
-    function removeFoto(i) {
+    async function removeFoto(i) {
+      if (!await confirmar('Remover esta foto da OS?', 'Remover', 'Voltar')) return;
       fotos.splice(i, 1);
       var fl = document.getElementById('fl');
       if (fl) fl.innerHTML = renderFotos();
@@ -6370,7 +6532,6 @@
       // Validação do passo 0: campos essenciais para a OS fazer sentido
       if (step === 0) {
         var faltando = [];
-        if (!formData.tecnico_id) faltando.push('Técnico responsável');
         if (!formData.cliente_id) faltando.push('Cliente');
         if (!formData.equipamento_id) faltando.push('Equipamento');
         if (!formData.data_atendimento) faltando.push('Data');
@@ -6447,13 +6608,13 @@
         }).join('');
         // Guardar opções para os pickers
         window._selOpts = window._selOpts || {};
-        window._selOpts['tecnico_id'] = tecnicos.map(function (t) { return { value: t.id, label: t.nome }; });
+        window._selOpts['tecnico_id'] = opcoesTecnico(formData.tecnico_id);
         window._selOpts['cliente_id'] = _ativosOuAtual(clientes, formData.cliente_id).map(function (x) { return { value: x.id, label: x.nome }; });
         window._selOpts['equipamento_id'] = _ativosOuAtual(equipamentos, formData.equipamento_id).map(function (e) { return { value: e.id, label: e.tipo + ' ' + e.marca + ' ' + e.modelo }; });
-        function _lblSel(fld, val, ph) { var o = window._selOpts[fld] || []; for (var i = 0; i < o.length; i++) { if (o[i].value === val) return o[i].label; } return ph || 'Selecionar'; }
+        function _lblSel(fld, val, ph) { var o = window._selOpts[fld] || []; if (fld === 'tecnico_id' && val === null) return 'Sem técnico (fila geral)'; for (var i = 0; i < o.length; i++) { if (o[i].value === val) return o[i].label; } return ph || 'Selecionar'; }
         c.innerHTML =
           '<div class="field"><label class="lbl">Técnico Responsável</label>'
-          + '<button type="button" class="picker-btn" onclick="abrirSelForm(\'tecnico_id\',\'Técnico Responsável\')"><span class="' + (formData.tecnico_id ? '' : 'ph') + '" id="selbtn-tecnico_id">' + esc(_lblSel('tecnico_id', formData.tecnico_id, 'Selecionar...')) + '</span><span class="chev">›</span></button></div>'
+          + '<button type="button" class="picker-btn" onclick="abrirSelForm(\'tecnico_id\',\'Técnico Responsável\')"><span class="' + (formData.tecnico_id || formData.tecnico_id === null ? '' : 'ph') + '" id="selbtn-tecnico_id">' + esc(_lblSel('tecnico_id', formData.tecnico_id, 'Selecionar...')) + '</span><span class="chev">›</span></button></div>'
           + '<div class="field"><label class="lbl">Cliente</label>'
           + '<button type="button" class="picker-btn" onclick="abrirSelCliente()"><span class="' + (formData.cliente_id ? '' : 'ph') + '" id="selbtn-cliente_id">' + esc(_lblSel('cliente_id', formData.cliente_id, 'Selecionar...')) + '</span><span class="chev">›</span></button></div>'
           + '<div id="eq-wrap" style="display:' + (formData.cliente_id ? 'block' : 'none') + '">'
@@ -6475,7 +6636,8 @@
             { v: 'corretiva', l: 'Corretiva' }, { v: 'preventiva', l: 'Preventiva' },
             { v: 'emergencial', l: 'Emergencial' }, { v: 'inspecao', l: 'Inspeção' }
           ])
-          + sel('Status', 'status', opcoesStatus());
+          + sel('Status', 'status', opcoesStatus())
+          + camposSLA('formData');
       }
       if (step === 1) {
         if (formData._pecasItens === undefined) formData._pecasItens = parsePecasTexto(formData.pecas_substituidas || '');
@@ -6572,8 +6734,9 @@
     }
 
 
-    function limparCanvas(id) {
+    async function limparCanvas(id) {
       var cv = document.getElementById(id);
+      if (cv && (cv._desenhou || formData[id === 'canvas-tec' ? 'assinatura_tecnico' : 'assinatura_cliente']) && !await confirmar('Limpar esta assinatura? Será preciso assinar de novo.', 'Limpar', 'Voltar')) return;
       if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
       if (cv) cv._desenhou = false;
       formData[id === 'canvas-tec' ? 'assinatura_tecnico' : 'assinatura_cliente'] = '';
@@ -6660,7 +6823,9 @@
       var w = document.getElementById('pecas-wrap');
       if (w) w.innerHTML = renderPecasItens();
     }
-    function removerPeca(i) {
+    async function removerPeca(i) {
+      var pi = formData._pecasItens[i];
+      if (pi && String(pi.nome || '').trim() && !await confirmar('Remover a peça "' + String(pi.nome).trim() + '"?', 'Remover', 'Voltar')) return;
       formData._pecasItens.splice(i, 1);
       sincronizarPecasTexto();
       autoSalvar();
@@ -6701,7 +6866,7 @@
     async function salvarOS() {
       // Rede de segurança: garante que a OS tem os vínculos essenciais
       var faltandoFim = [];
-      if (!formData.tecnico_id) faltandoFim.push('Técnico responsável');
+      if (!formData.tecnico_id && formData.status === 'concluido') faltandoFim.push('Técnico responsável');
       if (!formData.cliente_id) faltandoFim.push('Cliente');
       if (!formData.equipamento_id) faltandoFim.push('Equipamento');
       if (faltandoFim.length) {
@@ -6721,9 +6886,10 @@
         }
       }
       // Confirmação antes de finalizar
-      var _STATUS_LBL = { cancelada: 'cancelada', concluido: 'concluída', em_andamento: 'em andamento', pendente_peca: 'aguardando peça', aguardando_aprovacao: 'aguardando aprovação' };
+      var _STATUS_LBL = { agendada: 'agendada', cancelada: 'cancelada', concluido: 'concluída', em_andamento: 'em andamento', pendente_peca: 'aguardando peça', aguardando_aprovacao: 'aguardando aprovação' };
       var _stLbl = _STATUS_LBL[formData.status] || 'concluída';
-      var okFinalizar = await confirmar('Deseja realmente salvar esta OS como "' + _stLbl + '"?', 'Sim, salvar', 'Cancelar');
+      var _resumo = '\n\nSerá salvo: ' + (checklist ? checklist.length : 0) + ' itens de checklist, ' + (fotos ? fotos.length : 0) + ' foto' + ((fotos && fotos.length === 1) ? '' : 's') + (formData.status === 'concluido' ? ', assinaturas coletadas' : '') + '.';
+      var okFinalizar = await confirmar('Deseja realmente salvar esta OS como "' + _stLbl + '"?' + _resumo, 'Sim, salvar', 'Voltar', { perigo: formData.status === 'cancelada', titulo: formData.status === 'concluido' ? 'Concluir OS' : 'Salvar OS' });
       if (!okFinalizar) return;
       if (formData.status === 'cancelada' && statusOrigem !== 'cancelada') {
         var _mc = await modalCampo({ titulo: 'Cancelar OS', msg: 'Informe o motivo do cancelamento (obrigatório). Ele será anotado nas observações.', placeholder: 'Ex.: cliente desistiu do serviço', ok: 'Cancelar OS', pular: 'Voltar' });
@@ -6806,7 +6972,7 @@
         if (isNet) {
           try { await salvarLocal(); return; } catch (e2) { }
         }
-        dialogo('Erro ao salvar OS: ' + msg, 'error');
+        dialogo(/42501|outro tecnico|Somente administrador/i.test(msg) ? msgAtribuicao(e) : 'Erro ao salvar OS: ' + msg, 'error');
       }
       finally { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> Finalizar OS'; }
     }
@@ -6889,18 +7055,24 @@
         body.innerHTML =
           '<div style="background:#1A1F2E;border-radius:12px;padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-start">'
           + '<div><div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Relatório de Atendimento</div>'
-          + '<div style="font-size:22px;font-weight:700;color:var(--surface)">Máquinas Pesadas</div>'
+          + '<div style="font-size:22px;font-weight:700;color:#fff">Máquinas Pesadas</div>'
           + '<div style="font-size:13px;color:var(--text-muted);margin-top:2px">Excalibur Manutenção e Suporte</div></div>'
           + '<div style="text-align:right"><div style="font-size:20px;font-weight:700;color:#E88A38">' + esc(os.numero_os) + '</div>'
           + '<div style="font-size:12px;color:var(--text-muted);margin-top:2px">' + esc(formatarDataBR(os.data_atendimento)) + '</div>' + badge(os.status) + '</div></div>'
           + (os.status === 'cancelada' ? '<div style="background:var(--red-100);border:1px solid var(--red-600);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--red-600)"><i class="ti ti-ban" style="margin-right:5px" aria-hidden="true"></i>OS cancelada — motivo nas observações</div>' : '')
           + (os.reaberta_em ? '<div style="background:var(--amber-100);border:1px solid var(--amber-600);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:12px;color:var(--amber-700)"><i class="ti ti-lock-open" style="margin-right:5px"></i>OS reaberta em ' + esc(new Date(os.reaberta_em).toLocaleString('pt-BR') + (os.reaberta_por ? ' por ' + os.reaberta_por : '') + (os.total_reaberturas > 1 ? ' (' + os.total_reaberturas + 'ª reabertura)' : '')) + '</div>' : '')
-          + '<div class="card" style="margin-bottom:14px">' + ir('Cliente', cli && cli.nome) + ir('Técnico', tec && tec.nome) + ir('Equipamento', eq ? (eq.tipo + ' ' + eq.marca + ' ' + eq.modelo) : null) + ir('Tipo', tM[os.tipo_manutencao]) + ir('Local', os.local_atendimento) + ir('Horímetro/Km', os.horimetro_hodometro) + ir('Chegada', os.hora_chegada) + ir('Saída', os.hora_saida) + ir('Recebido por', os.nome_responsavel_cliente) + '</div>'
+          + (selosOS(os) ? '<div class="os-selos" style="margin-bottom:12px">' + selosOS(os) + '</div>' : '')
+          + '<div class="card" style="margin-bottom:14px">' + ir('Cliente', cli && cli.nome) + ir('Técnico', tec && tec.nome) + ir('Equipamento', eq ? (eq.tipo + ' ' + eq.marca + ' ' + eq.modelo) : null) + ir('Tipo', tM[os.tipo_manutencao]) + ir('Agendada para', fmtDH(os.agendada_para)) + ir('Prazo', fmtDH(os.prazo_em)) + ir('Prioridade', os.prioridade && os.prioridade !== 'normal' ? (_PRIO[os.prioridade] || '') : (os.prazo_em || os.agendada_para ? 'Normal' : '')) + ir('Local', os.local_atendimento) + ir('Horímetro/Km', os.horimetro_hodometro) + ir('Chegada', os.hora_chegada) + ir('Saída', os.hora_saida) + ir('Recebido por', os.nome_responsavel_cliente) + '</div>'
           + ((os.problema_relatado || os.diagnostico_tecnico || os.servicos_executados) ? '<div class="card" style="margin-bottom:14px"><div style="font-size:12px;font-weight:600;color:var(--accent-text);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Diagnóstico e Serviços</div>' + tb('Problema Relatado', os.problema_relatado) + tb('Diagnóstico Técnico', os.diagnostico_tecnico) + tb('Serviços Executados', os.servicos_executados) + tb('Peças Substituídas', os.pecas_substituidas) + tb('Observações', os.observacoes) + tb('Recomendações', os.recomendacoes) + '</div>' : '')
           + (ck.length ? '<div class="card" style="margin-bottom:14px"><div style="font-size:12px;font-weight:600;color:var(--accent-text);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Checklist de Inspeção</div>' + cats.map(function (cat) { return '<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">' + esc(cat) + '</div>' + ck.filter(function (c) { return c.categoria === cat; }).map(function (c) { return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:6px;background:' + (hp.call(rBG, c.resultado) ? rBG[c.resultado] : 'var(--surface-2)') + ';margin-bottom:4px"><span style="font-size:13px;color:var(--text-secondary)">' + esc(c.item) + '</span><span style="font-size:12px;font-weight:700;color:' + (hp.call(rC, c.resultado) ? rC[c.resultado] : 'var(--text-secondary)') + ';white-space:nowrap;margin-left:12px">' + esc((hp.call(rL, c.resultado) ? rL[c.resultado] : c.resultado) + (c.observacao ? ' — ' + c.observacao : '')) + '</span></div>'; }).join('') + '</div>'; }).join('') + '</div>' : '')
           + (ft.length ? '<div class="card" style="margin-bottom:14px"><div style="font-size:12px;font-weight:600;color:var(--accent-text);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Registro Fotográfico</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + ft.map(function (f) { return '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">' + imgFoto(f.url, f.legenda || 'Foto do atendimento', 'width:100%;height:130px;object-fit:cover;display:block') + '<div style="padding:8px 10px;background:var(--surface-2)"><div style="font-size:12px;font-weight:600;color:var(--text)">' + esc(f.legenda || '—') + '</div><div style="font-size:12px;color:var(--text-muted);text-transform:capitalize">' + esc(f.tipo) + '</div></div></div>'; }).join('') + '</div></div>' : '')
           + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;padding:0 8px">'
           + [{ l: 'Técnico Responsável', n: tec && tec.nome }, { l: 'Responsável pelo Recebimento', n: os.nome_responsavel_cliente }].map(function (sig) { return '<div style="text-align:center"><div style="height:90px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);margin-bottom:8px;display:flex;align-items:center;justify-content:center;overflow:hidden">' + (os.assinatura_tecnico && sig.l.indexOf('Técnico') !== -1 ? imgFoto(os.assinatura_tecnico, 'Assinatura do técnico', 'max-height:86px;max-width:100%;object-fit:contain') : os.assinatura_cliente && sig.l.indexOf('Recebimento') !== -1 ? imgFoto(os.assinatura_cliente, 'Assinatura do cliente', 'max-height:86px;max-width:100%;object-fit:contain') : '<span style="font-size:12px;color:var(--text-secondary)">Sem assinatura</span>') + '</div><div style="font-size:13px;font-weight:600;color:var(--text)">' + esc(sig.n || '—') + '</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">' + sig.l + '</div></div>'; }).join('') + '</div>';
+        var bc = document.getElementById('btn-cancelar-os'); if (bc) bc.remove();
+        ['btn-pegar-os', 'btn-atribuir-os'].forEach(function (i) { var x = document.getElementById(i); if (x) x.remove(); });
+        if (osAberta(os) && !os.tecnico_id && !isAdmin() && tecnicoIdSessao()) { body.insertAdjacentHTML('beforeend', '<button type="button" id="btn-pegar-os" class="btn btn-p no-print" style="width:100%;min-height:48px;margin-top:14px">Pegar esta OS</button>'); document.getElementById('btn-pegar-os').onclick = function () { pegarOS(os); }; }
+        if (osAberta(os) && isAdmin()) { body.insertAdjacentHTML('beforeend', '<button type="button" id="btn-atribuir-os" class="btn btn-s no-print" style="width:100%;min-height:48px;margin-top:14px"><i class="ti ti-user-plus" aria-hidden="true"></i> Atribuir a…</button>'); document.getElementById('btn-atribuir-os').onclick = function () { abrirAtribuir(os); }; }
+        if (podeCancelarOS(os)) { body.insertAdjacentHTML('beforeend', '<button type="button" id="btn-cancelar-os" class="btn-cancelar-os no-print"><i class="ti ti-ban" aria-hidden="true"></i>Cancelar OS</button>'); document.getElementById('btn-cancelar-os').onclick = function () { cancelarOS(os); }; }
         // Botão Reabrir: só admin, só OS concluída
         var btnR = document.getElementById('btn-reabrir');
         if (btnR) {
@@ -6910,6 +7082,55 @@
       } catch (e) { body.innerHTML = '<div style="color:var(--red-600);padding:20px">Erro: ' + esc(e.message) + '</div>'; }
     }
 
+
+
+    // ════════════════════════════════════════════════════════════
+    // CANCELAR OS — motivo obrigatório; concluída só admin; funciona offline pela fila
+    // ════════════════════════════════════════════════════════════
+    function podeCancelarOS(os) {
+      if (!os || !os.id || os.status === 'cancelada' || os.status === 'novo') return false;
+      if (/^(OFFLINE_|RASC_)/.test(String(os.id)) || os._pendente) return false;   // ainda não foi ao servidor
+      if (os.status === 'concluido') return isAdmin();
+      return isAdmin() || !os.tecnico_id || !!(tecnicoIdSessao() && os.tecnico_id === tecnicoIdSessao());
+    }
+    function abrirMenuOS(i) {
+      var os = (window._dashData || [])[i]; if (!os) return;
+      var it = [{ ic: 'ti-eye', label: 'Abrir OS', fn: function () { openOSIdx(i); } }];
+      if (os.status === 'agendada') it.push({ ic: 'ti-player-play', label: 'Iniciar atendimento', fn: function () { iniciarAgendada(os); } });
+      if (osAberta(os) && !os.tecnico_id && !isAdmin() && tecnicoIdSessao() && !os._pendente) it.push({ ic: 'ti-hand-grab', label: 'Pegar esta OS', fn: function () { pegarOS(os); } });
+      if (osAberta(os) && isAdmin() && !os._pendente && !/^(OFFLINE_|RASC_)/.test(String(os.id))) it.push({ ic: 'ti-user-plus', label: 'Atribuir a…', fn: function () { abrirAtribuir(os); } });
+      if (podeCancelarOS(os)) it.push({ ic: 'ti-ban', label: 'Cancelar OS', perigo: true, fn: function () { cancelarOS(os); } });
+      abrirMenuAcoes('OS ' + (os.numero_os || ''), it, os.status === 'concluido' ? 'OS concluída só pode ser cancelada por administrador.' : '');
+    }
+    async function cancelarOS(os) {
+      os = os || currentOS;
+      if (!os) return;
+      if (!podeCancelarOS(os)) { toast(os.status === 'concluido' ? 'Só o administrador pode cancelar uma OS concluída' : 'Você não pode cancelar esta OS', 'warning'); return; }
+      var motivo = await modalA11y({ titulo: 'Cancelar OS ' + (os.numero_os || ''), msg: 'A OS ficará como "Cancelada", sem edição. O motivo é obrigatório e será anotado nas observações.', sim: 'Cancelar OS', nao: 'Voltar', perigo: true, campo: { label: 'Motivo do cancelamento', placeholder: 'Ex.: cliente desistiu do serviço', min: 5 } });
+      if (typeof motivo !== 'string') return;
+      var quem = (nomeSessao && nomeSessao()) || 'usuário';
+      var linha = 'Cancelada: ' + motivo + ' (' + quem + ', ' + formatarDataBR(hojeISO()) + ')';
+      var obs = os.observacoes ? linha + '\n\n' + os.observacoes : linha;
+      var patch = { status: 'cancelada', observacoes: obs };
+      var enfileirar = !navigator.onLine;
+      if (!enfileirar) {
+        try { await sbPatch('atendimentos', os.id, patch); }
+        catch (e) { if (ehErroRede(e)) enfileirar = true; else { dialogo('Erro ao cancelar OS: ' + String(e.message || e), 'error'); return; } }
+      }
+      if (enfileirar) {
+        await filaAdd({ cancelar: true, updateId: os.id, numero_os: os.numero_os, patch: patch, em: new Date().toISOString() });
+        atualizarBadgePendentes();
+      }
+      Object.assign(os, patch);
+      if (currentOS && currentOS.id === os.id) Object.assign(currentOS, patch);
+      toast(enfileirar ? 'OS cancelada no aparelho — será enviada quando houver conexão' : 'OS cancelada', enfileirar ? 'warning' : 'success', 4500);
+      if (document.getElementById('scr-relatorio').classList.contains('active')) showRelatorio(os); else { try { aplicarFiltros(); } catch (e) { } showDash(); }
+    }
+    function voltarNova() {
+      var tem = formData && (formData.local_atendimento || formData.problema_relatado || formData.diagnostico_tecnico || formData.servicos_executados || formData.equipamento_id || formData.cliente_id || (fotos && fotos.length) || formData.observacoes);
+      if (!tem) { showDash(); return; }
+      confirmar('Sair do formulário? O que você preencheu fica salvo como rascunho neste aparelho e pode ser retomado depois.', 'Sair', 'Voltar').then(function (ok) { if (ok) showDash(); });
+    }
 
     // ════════════════════════════════════════════════════════════
     // FOTOS PRIVADAS — URL assinada + cache em blob (IndexedDB: foto:<path>)
@@ -6994,7 +7215,7 @@
     // ════════════════════════════════════════════════════════════
     function resumoOS(c) {
       var os = c.os || {}, tM = { corretiva: 'Corretiva', preventiva: 'Preventiva', emergencial: 'Emergencial', inspecao: 'Inspeção' };
-      var sT = { concluido: 'Concluído', em_andamento: 'Em andamento', pendente_peca: 'Aguardando peça', aguardando_aprovacao: 'Aguardando aprovação', cancelada: 'Cancelada', rascunho: 'Rascunho' };
+      var sT = { agendada: 'Agendada', concluido: 'Concluído', em_andamento: 'Em andamento', pendente_peca: 'Aguardando peça', aguardando_aprovacao: 'Aguardando aprovação', cancelada: 'Cancelada', rascunho: 'Rascunho' };
       var cut = function (s, n) { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
       var L = ['*OS ' + cut(os.numero_os, 30) + '* — Excalibur Manutenção e Suporte'];
       var add = function (r, v) { v = cut(String(v == null ? '' : v).replace(/\s+/g, ' '), 80); if (v) L.push(r + ': ' + v); };
@@ -7005,6 +7226,7 @@
       add('Data', os.data_atendimento ? formatarDataBR(os.data_atendimento) : '');
       add('Técnico', c.tec && c.tec.nome);
       add('Status', sT[os.status] || os.status);
+      add('Agendada para', fmtDH(os.agendada_para)); add('Prazo', fmtDH(os.prazo_em)); if (os.prioridade && os.prioridade !== 'normal') add('Prioridade', _PRIO[os.prioridade]);
       add('Horímetro/Km', os.horimetro_hodometro);
       addL('Serviço executado', os.servicos_executados, 400);
       addL('Peças', String(os.pecas_substituidas || '').replace(/\s*\n\s*/g, '; '), 300);
@@ -7031,11 +7253,262 @@
     }
 
     // ════════════════════════════════════════════════════════════
+    // DESPACHO E SLA — agendar, atribuir, fila geral, agenda, selos de prazo
+    // ════════════════════════════════════════════════════════════
+    var _PRIO = { baixa: 'Baixa', normal: 'Normal', alta: 'Alta', urgente: 'Urgente' };
+    var _PRIO_RANK = { baixa: 0, normal: 1, alta: 2, urgente: 3 };
+    var _TIPO_LBL = { corretiva: 'Corretiva', preventiva: 'Preventiva', emergencial: 'Emergencial', inspecao: 'Inspeção' };
+    function _p2(n) { return String(n).padStart(2, '0'); }
+    function prazoSugerido(tipo) {
+      var h = { corretiva: 24, emergencial: 24, preventiva: 24 * 7, inspecao: 72 }[tipo] || 24;
+      return new Date(Date.now() + h * 3600000).toISOString();
+    }
+    function isoParaLocal(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return d.getFullYear() + '-' + _p2(d.getMonth() + 1) + '-' + _p2(d.getDate()) + 'T' + _p2(d.getHours()) + ':' + _p2(d.getMinutes()); }
+    function localParaIso(v) { if (!v) return null; var d = new Date(v); return isNaN(d) ? null : d.toISOString(); }
+    function fmtDH(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return _p2(d.getDate()) + '/' + _p2(d.getMonth() + 1) + ' ' + _p2(d.getHours()) + ':' + _p2(d.getMinutes()); }
+    function _dataLocalISO(iso) { var d = new Date(iso); return d.getFullYear() + '-' + _p2(d.getMonth() + 1) + '-' + _p2(d.getDate()); }
+    function durCurta(ms) { var h = Math.floor(ms / 3600000); if (h < 1) return Math.max(1, Math.round(ms / 60000)) + 'min'; if (h < 48) return h + 'h'; return Math.floor(h / 24) + 'd'; }
+    function osAberta(a) { return a && a.status !== 'concluido' && a.status !== 'cancelada' && a.status !== 'rascunho'; }
+    function slaInfo(os) {
+      if (!os || !os.prazo_em || os.status === 'cancelada') return null;
+      var pz = new Date(os.prazo_em).getTime(); if (isNaN(pz)) return null;
+      if (os.status === 'concluido') {
+        var fim = new Date(os.atualizado_em || os.criado_em || Date.now()).getTime();
+        return fim <= pz ? { cls: 'ok', ic: 'ti-circle-check', txt: 'Concluída no prazo' } : { cls: 'atraso', ic: 'ti-alert-circle', txt: 'Concluída fora do prazo' };
+      }
+      var agora = Date.now(), dif = pz - agora;
+      if (dif < 0) return { cls: 'atraso', ic: 'ti-alarm', txt: 'Atrasada há ' + durCurta(-dif) };
+      var ini = new Date(os.criado_em || os.agendada_para || agora).getTime(), total = pz - ini;
+      if (dif <= 4 * 3600000 || (total > 0 && dif <= total * 0.25)) return { cls: 'vence', ic: 'ti-clock', txt: 'Vence em ' + durCurta(dif) };
+      return { cls: 'ok', ic: 'ti-circle-check', txt: 'No prazo' };
+    }
+    function slaAtrasada(os) { var s = slaInfo(os); return !!(s && s.cls === 'atraso' && osAberta(os)); }
+    function _selo(cls, ic, txt) { return '<span class="selo selo-' + cls + '"><i class="ti ' + ic + '" aria-hidden="true"></i>' + esc(txt) + '</span>'; }
+    function selosOS(os, opc) {
+      opc = opc || {}; var h = '';
+      if (osAberta(os) && !os.tecnico_id) h += _selo('semtec', 'ti-user-off', 'Sem técnico');
+      if (os.prioridade === 'alta' || os.prioridade === 'urgente') h += _selo('prio', 'ti-flag-3', 'Prioridade ' + _PRIO[os.prioridade].toLowerCase());
+      var s = slaInfo(os); if (s && (osAberta(os) || os.status === 'concluido')) h += _selo(s.cls, s.ic, s.txt);
+      if (!opc.semAgenda && os.status === 'agendada' && os.agendada_para) h += _selo('agenda', 'ti-calendar-event', 'Agendada ' + fmtDH(os.agendada_para));
+      return h;
+    }
+    function cmpUrgencia(a, b) {
+      var ra = _PRIO_RANK[a.prioridade] == null ? 1 : _PRIO_RANK[a.prioridade], rb = _PRIO_RANK[b.prioridade] == null ? 1 : _PRIO_RANK[b.prioridade];
+      if (ra !== rb) return rb - ra;
+      var pa = a.prazo_em ? new Date(a.prazo_em).getTime() : Infinity, pb = b.prazo_em ? new Date(b.prazo_em).getTime() : Infinity;
+      return pa - pb;
+    }
+    // Erros do trigger de atribuição (42501) em linguagem simples
+    function msgAtribuicao(e) {
+      var m = jsonErro(e);
+      if (/42501|Somente administrador|outro tecnico|outro técnico/i.test(String((e && e.message) || '') + ' ' + m)) {
+        if (/ja esta com outro|já está com outro/i.test(m + ' ' + ((e && e.message) || ''))) return 'Esta OS já está com outro técnico. Peça ao administrador para reatribuir.';
+        return 'Somente o administrador pode atribuir uma OS a outro técnico.';
+      }
+      return 'Não foi possível atribuir a OS: ' + m;
+    }
+    // Campos de despacho (agendada / prazo / prioridade), usados no wizard (alvo 'formData') e em "Agendar OS" (alvo 'ag')
+    function camposSLA(alvo) {
+      var o = alvo === 'ag' ? _ag : formData, pr = o.prioridade || 'normal';
+      return '<div class="field"><label class="lbl" for="sla-ag-' + alvo + '">Agendada para <span class="opc">(opcional)</span></label><input class="inp" id="sla-ag-' + alvo + '" type="datetime-local" value="' + esc(isoParaLocal(o.agendada_para)) + '" onchange="slaSet(\'' + alvo + '\',\'agendada_para\',this.value)"></div>'
+        + '<div class="field"><label class="lbl" for="sla-pz-' + alvo + '">Prazo</label><input class="inp" id="sla-pz-' + alvo + '" type="datetime-local" value="' + esc(isoParaLocal(o.prazo_em)) + '" onchange="slaSet(\'' + alvo + '\',\'prazo_em\',this.value)"><div class="fld-hint">Sugerido pelo tipo de manutenção; você pode alterar.</div></div>'
+        + '<div class="field"><div class="lbl" id="sla-pr-l-' + alvo + '">Prioridade</div><div class="seg" role="radiogroup" aria-labelledby="sla-pr-l-' + alvo + '">'
+        + ['baixa', 'normal', 'alta', 'urgente'].map(function (p) { return '<button type="button" role="radio" aria-checked="' + (pr === p) + '" class="seg-b' + (pr === p ? ' on' : '') + '" onclick="slaSet(\'' + alvo + '\',\'prioridade\',\'' + p + '\')">' + _PRIO[p] + '</button>'; }).join('') + '</div></div>';
+    }
+    function slaSet(alvo, campo, v) {
+      var o = alvo === 'ag' ? _ag : formData;
+      if (campo === 'prioridade') o.prioridade = v;
+      else { o[campo] = localParaIso(v); if (campo === 'prazo_em') o._prazoAuto = false; }
+      if (alvo === 'formData') { autoSalvar(); if (campo === 'prioridade') renderStep(); }
+      else if (campo === 'prioridade') renderAgendar();
+    }
+    // Opções do campo "Técnico responsável"
+    function opcoesTecnico(atual) {
+      var meu = tecnicoIdSessao(), lista = (tecnicos || []).filter(function (t) { return t.ativo !== false || t.id === atual; });
+      if (!isAdmin()) lista = lista.filter(function (t) { return t.id === meu || t.id === atual; });
+      var o = lista.map(function (t) { return { value: t.id, label: t.nome }; });
+      o.push({ value: '__sem', label: 'Sem técnico (fila geral)' });
+      return o;
+    }
+    // ── Atribuir / pegar ──
+    function _aplicarPatchLocal(os, patch, nome) {
+      Object.assign(os, patch);
+      if ('tecnico_id' in patch) os.tecnicos = patch.tecnico_id && nome ? { nome: nome } : null;
+      if (currentOS && currentOS.id === os.id) Object.assign(currentOS, os);
+    }
+    async function atribuirOS(os, tecId, nome) {
+      var patch = { tecnico_id: tecId || null }, enf = !navigator.onLine;
+      if (/^(OFFLINE_|RASC_)/.test(String(os.id)) || os._pendente) { toast('Aguarde o envio desta OS para atribuí-la', 'warning'); return; }
+      if (!enf) {
+        try { await sbPatch('atendimentos', os.id, patch); }
+        catch (e) { if (ehErroRede(e)) enf = true; else { dialogo(msgAtribuicao(e), 'warning'); return; } }
+      }
+      if (enf) { await filaAdd({ patchOS: true, updateId: os.id, numero_os: os.numero_os, patch: patch, em: new Date().toISOString() }); atualizarBadgePendentes(); }
+      _aplicarPatchLocal(os, patch, nome);
+      toast(tecId ? (enf ? 'OS atribuída no aparelho — será enviada quando houver conexão' : 'OS atribuída a ' + (nome || 'técnico')) : 'OS devolvida à fila geral', enf ? 'warning' : 'success', 4000);
+      _atualizarTelaAposAtribuir(os);
+    }
+    function _atualizarTelaAposAtribuir(os) {
+      if (document.getElementById('scr-relatorio').classList.contains('active')) showRelatorio(os);
+      else if (document.getElementById('scr-agenda').classList.contains('active')) renderAgenda();
+      else { try { aplicarFiltros(); atualizarStats(todosAtendimentos); } catch (e) { } }
+    }
+    async function pegarOS(os) {
+      var me = tecnicoIdSessao(); if (!me) { toast('Seu usuário não está vinculado a um técnico', 'warning'); return; }
+      if (os.tecnico_id) { toast('Esta OS já está com outro técnico', 'warning'); return; }
+      if (!await confirmar('Pegar a OS ' + (os.numero_os || '') + ' para você?', 'Pegar OS', 'Voltar')) return;
+      await atribuirOS(os, me, nomeSessao());
+    }
+    async function abrirAtribuir(os) {
+      if (!isAdmin()) { toast('Somente o administrador atribui OS a outro técnico', 'warning'); return; }
+      var ts = []; try { ts = await sbGet('tecnicos', '?select=id,nome,ativo&order=nome'); } catch (e) { ts = tecnicos || []; }
+      var o = ts.filter(function (t) { return t.ativo !== false; }).map(function (t) { return { value: t.id, label: t.nome }; });
+      o.push({ value: '__sem', label: 'Sem técnico (fila geral)' });
+      abrirPickerOpcoes('Atribuir ' + (os.numero_os || 'OS') + ' a…', o, os.tecnico_id || '', async function (v) {
+        var id = v === '__sem' ? null : v; if ((id || null) === (os.tecnico_id || null)) return;
+        var lbl = (o.filter(function (x) { return x.value === v; })[0] || {}).label;
+        if (!await confirmar('Atribuir a OS ' + (os.numero_os || '') + ' a "' + lbl + '"?', 'Atribuir', 'Voltar')) return;
+        await atribuirOS(os, id, id ? lbl : '');
+      }, false);
+    }
+    function pegarOSIdx(i) { var os = (window._dashData || [])[i]; if (os) pegarOS(os); }
+    async function iniciarAgendada(os) {
+      if (!os) return;
+      if (!os.tecnico_id && !isAdmin()) { await pegarOS(os); if (!os.tecnico_id) return; }
+      editarOS(os);
+    }
+    // ── Agendar OS (sem relatório) ──
+    var _ag = {};
+    async function showAgendar() {
+      pararAutoRefresh();
+      _ag = { cliente_id: '', equipamento_id: '', tecnico_id: (!isAdmin() && tecnicoIdSessao()) || null, tipo_manutencao: 'corretiva', agendada_para: null, prazo_em: prazoSugerido('corretiva'), _prazoAuto: true, prioridade: 'normal', local_atendimento: '', problema_relatado: '' };
+      try { [tecnicos, clientes] = await Promise.all([sbGet('tecnicos', '?select=id,nome,ativo&order=nome'), sbGet('clientes', '?select=id,nome,ativo&order=nome')]); } catch (e) { }
+      equipamentos = [];
+      showScreen('scr-agendar'); renderAgendar();
+    }
+    function renderAgendar() {
+      var c = document.getElementById('agendar-corpo'); if (!c) return;
+      var cli = (clientes || []).filter(function (x) { return x.id === _ag.cliente_id; })[0], eq = (equipamentos || []).filter(function (x) { return x.id === _ag.equipamento_id; })[0];
+      var tec = _ag.tecnico_id ? ((tecnicos || []).filter(function (t) { return t.id === _ag.tecnico_id; })[0] || {}).nome || 'Técnico' : 'Sem técnico (fila geral)';
+      function pk(id, lbl, val, ph, fn, req) { return '<div class="field"><label class="lbl">' + lbl + (req ? ' <span class="req">*</span>' : '') + '</label><button type="button" id="' + id + '" class="picker-btn" onclick="' + fn + '"><span class="' + (val ? '' : 'ph') + '">' + esc(val || ph) + '</span><span class="chev">›</span></button><div class="fld-err" id="err-' + id + '" role="alert" style="display:none"></div></div>'; }
+      c.innerHTML = pk('ag-cli', 'Cliente', cli && cli.nome, 'Selecionar...', 'agPick(\'cli\')', true)
+        + (_ag.cliente_id ? pk('ag-eq', 'Equipamento <span class="opc">(opcional)</span>', eq && (eq.tipo + ' ' + eq.marca + ' ' + eq.modelo), 'Selecionar...', 'agPick(\'eq\')') : '')
+        + pk('ag-tipo', 'Tipo de manutenção', _TIPO_LBL[_ag.tipo_manutencao], 'Selecionar...', 'agPick(\'tipo\')', true)
+        + pk('ag-tec', 'Técnico responsável', tec, 'Selecionar...', 'agPick(\'tec\')')
+        + camposSLA('ag')
+        + '<div class="field"><label class="lbl" for="ag-local">Local do atendimento <span class="opc">(opcional)</span></label><input class="inp" id="ag-local" type="text" value="' + esc(_ag.local_atendimento) + '" placeholder="Ex.: Fazenda São João, km 45" oninput="_ag.local_atendimento=this.value"></div>'
+        + '<div class="field"><label class="lbl" for="ag-desc">Descrição / problema <span class="opc">(opcional)</span></label><textarea class="inp" id="ag-desc" style="min-height:90px" oninput="_ag.problema_relatado=this.value" placeholder="O que precisa ser feito">' + esc(_ag.problema_relatado) + '</textarea></div>'
+        + '<div class="fld-err" id="err-ag-geral" role="alert" style="display:none"></div>'
+        + '<button type="button" id="btn-salvar-agendamento" class="btn btn-p" style="width:100%;min-height:52px;margin-top:6px" onclick="salvarAgendamento()"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Agendar OS</button>';
+    }
+    async function agPick(w) {
+      if (w === 'cli') abrirPickerOpcoes('Cliente', _ativosOuAtual(clientes, _ag.cliente_id).map(function (x) { return { value: x.id, label: x.nome }; }), _ag.cliente_id, async function (v) {
+        _ag.cliente_id = v; _ag.equipamento_id = '';
+        try { equipamentos = await sbGet('equipamentos', '?select=id,tipo,marca,modelo,ativo&cliente_id=eq.' + encodeURIComponent(v) + '&order=tipo'); } catch (e) { equipamentos = []; }
+        renderAgendar();
+      }, true);
+      else if (w === 'eq') abrirPickerOpcoes('Equipamento', _ativosOuAtual(equipamentos, _ag.equipamento_id).map(function (e) { return { value: e.id, label: e.tipo + ' ' + e.marca + ' ' + e.modelo }; }), _ag.equipamento_id, function (v) { _ag.equipamento_id = v; renderAgendar(); }, true);
+      else if (w === 'tipo') abrirPickerOpcoes('Tipo de manutenção', Object.keys(_TIPO_LBL).map(function (k) { return { value: k, label: _TIPO_LBL[k] }; }), _ag.tipo_manutencao, function (v) { _ag.tipo_manutencao = v; if (_ag._prazoAuto) _ag.prazo_em = prazoSugerido(v); renderAgendar(); }, false);
+      else if (w === 'tec') abrirPickerOpcoes('Técnico responsável', opcoesTecnico(_ag.tecnico_id), _ag.tecnico_id || '__sem', function (v) { _ag.tecnico_id = v === '__sem' ? null : v; renderAgendar(); }, false);
+    }
+    function _erroAg(id, msg) { var e = document.getElementById('err-' + id); if (e) { e.textContent = msg; e.style.display = 'block'; } }
+    async function salvarAgendamento() {
+      ['ag-cli', 'ag-tipo', 'ag-geral'].forEach(function (i) { var e = document.getElementById('err-' + i); if (e) e.style.display = 'none'; });
+      var erro = null;
+      if (!_ag.cliente_id) { _erroAg('ag-cli', 'Escolha o cliente.'); erro = 'ag-cli'; }
+      if (!_ag.tipo_manutencao) { _erroAg('ag-tipo', 'Escolha o tipo.'); erro = erro || 'ag-tipo'; }
+      if (!_ag.prazo_em && !_ag.agendada_para) { _erroAg('ag-geral', 'Informe o prazo ou a data agendada.'); erro = erro || 'sla-pz-ag'; }
+      if (erro) { toast('Preencha os campos obrigatórios', 'warning'); var f = document.getElementById(erro); if (f) f.focus(); return; }
+      var dados = { cliente_id: _ag.cliente_id, equipamento_id: _ag.equipamento_id || null, tecnico_id: _ag.tecnico_id || null, tipo_manutencao: _ag.tipo_manutencao, status: 'agendada', data_atendimento: _ag.agendada_para ? _dataLocalISO(_ag.agendada_para) : hojeISO(), local_atendimento: _ag.local_atendimento || null, problema_relatado: _ag.problema_relatado || null, agendada_para: _ag.agendada_para || null, prazo_em: _ag.prazo_em || null, prioridade: _ag.prioridade || 'normal' };
+      var btn = document.getElementById('btn-salvar-agendamento'); if (btn) btn.disabled = true;
+      async function local() {
+        var tmp = 'OFFLINE_' + Date.now();
+        await filaAdd({ tmpId: tmp, atendimento: Object.assign({}, dados, { id: tmp, numero_os: 'PENDENTE', _pendente: true }), checklist: [], fotos: [], criadoEm: new Date().toISOString() });
+        await atualizarBadgePendentes();
+        toast('OS agendada no aparelho — será enviada quando houver conexão', 'warning', 5000); showAgenda();
+      }
+      try {
+        if (!navigator.onLine) { await local(); return; }
+        var no = await sbRpc('gerar_numero_os');
+        await sbPost('atendimentos', Object.assign({ numero_os: no }, dados));
+        toast(no + ' agendada', 'success'); showAgenda();
+      } catch (e) {
+        if (ehErroRede(e)) { try { await local(); return; } catch (e2) { } }
+        dialogo(/42501/.test(String((e && e.message) || '')) ? msgAtribuicao(e) : 'Erro ao agendar OS: ' + jsonErro(e), 'error');
+      } finally { if (btn) btn.disabled = false; }
+    }
+    // ── Agenda ──
+    var _agTec = '';
+    async function showAgenda() {
+      pararAutoRefresh(); showScreen('scr-agenda');
+      if (!tecnicos || !tecnicos.length) { try { tecnicos = await sbGet('tecnicos', '?select=id,nome,ativo&order=nome'); } catch (e) { } }
+      renderAgenda();
+    }
+    function _rotAgenda() { return isAdmin() ? 'Agenda' : 'Minha agenda'; }
+    async function renderAgenda() {
+      document.querySelectorAll('.lbl-agenda').forEach(function (e) { e.textContent = _rotAgenda(); });
+      var t = document.getElementById('agenda-titulo'); if (t) t.textContent = _rotAgenda();
+      var corpo = document.getElementById('agenda-corpo'), fl = document.getElementById('agenda-filtro'); if (!corpo) return;
+      if (fl) {
+        fl.style.display = isAdmin() ? '' : 'none';
+        var nome = _agTec === '' ? 'Todos' : _agTec === '__sem' ? 'Fila geral' : (((tecnicos || []).filter(function (x) { return x.id === _agTec; })[0] || {}).nome || 'Técnico');
+        fl.innerHTML = '<button type="button" class="chip' + (_agTec ? ' filtrado' : '') + '" onclick="abrirFiltroAgenda()">Técnico: <span>' + esc(nome) + '</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>';
+      }
+      corpo.innerHTML = _skelLista(3);
+      var d = [];
+      try {
+        d = await sbGet('atendimentos', '?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
+        var fila = await filaGetAll(); var ids = {}; d.forEach(function (a) { ids[a.id] = 1; });
+        fila.forEach(function (p) { if (p && p.atendimento && p.atendimento.id && !ids[p.atendimento.id] && p.atendimento.status === 'agendada') d.push(p.atendimento); });
+        d = d.map(function (a) { var p = (fila.filter(function (f) { return f && f.patchOS && f.updateId === a.id; })[0]); return p ? Object.assign({}, a, p.patch) : a; });
+      } catch (e) { d = []; }
+      var me = tecnicoIdSessao();
+      d = d.filter(osAberta);
+      if (!isAdmin()) d = d.filter(function (a) { return !a.tecnico_id || a.tecnico_id === me; });
+      else if (_agTec === '__sem') d = d.filter(function (a) { return !a.tecnico_id; });
+      else if (_agTec) d = d.filter(function (a) { return a.tecnico_id === _agTec; });
+      window._agData = d;
+      var G = { atr: [], hoje: [], amanha: [], prox: [], sem: [], fila: [] };
+      var h0 = new Date(); h0.setHours(0, 0, 0, 0); var hoje = h0.getTime(), amanha = hoje + 86400000, depois = hoje + 2 * 86400000, agora = Date.now();
+      d.forEach(function (a, i) {
+        var ref = a.agendada_para || a.prazo_em, rt = ref ? new Date(ref).getTime() : null;
+        var k; if (!a.tecnico_id) k = 'fila'; else if (slaAtrasada(a) || (!a.prazo_em && a.agendada_para && rt < agora)) k = 'atr'; else if (rt == null) k = 'sem'; else if (rt < amanha) k = 'hoje'; else if (rt < depois) k = 'amanha'; else k = 'prox';
+        G[k].push({ a: a, i: i, rt: rt == null ? Infinity : rt });
+      });
+      var rotulos = [['atr', 'Atrasadas'], ['hoje', 'Hoje'], ['amanha', 'Amanhã'], ['prox', 'Próximos dias'], ['sem', 'Sem data'], ['fila', 'Fila geral']];
+      var html = '';
+      rotulos.forEach(function (p) {
+        var l = G[p[0]]; if (!l.length) return;
+        l.sort(function (x, y) { return (x.rt - y.rt) || cmpUrgencia(x.a, y.a); });
+        html += '<div class="dash-sec" data-sec="' + p[0] + '">' + p[1] + '<span>' + l.length + '</span></div>' + l.map(function (x) { return cardAgenda(x.a, x.i); }).join('');
+      });
+      corpo.innerHTML = html || '<div class="empty-state"><i class="ti ti-calendar-off big" aria-hidden="true"></i><div class="t">Nada na agenda por enquanto</div><div class="fld-hint">Use "Agendar OS" para programar um atendimento.</div></div>';
+    }
+    function cardAgenda(a, i) {
+      var eq = a.equipamentos ? a.equipamentos.tipo + ' ' + a.equipamentos.marca + ' ' + a.equipamentos.modelo : 'Equipamento não definido';
+      var quando = a.agendada_para ? 'Às ' + fmtDH(a.agendada_para).slice(6) + ' · ' + fmtDH(a.agendada_para).slice(0, 5) : (a.prazo_em ? 'Prazo ' + fmtDH(a.prazo_em) : 'Sem data');
+      var acao = a.status === 'agendada' ? '<button type="button" class="btn btn-p ag-ini" onclick="event.stopPropagation();iniciarAgendadaIdx(' + i + ')"><i class="ti ti-player-play" aria-hidden="true"></i> Iniciar</button>'
+        : (!a.tecnico_id && !isAdmin() ? '<button type="button" class="btn btn-p ag-ini" onclick="event.stopPropagation();pegarAgIdx(' + i + ')">Pegar esta OS</button>' : '');
+      return '<div class="card os-card st-' + esc(a.status) + '" role="button" tabindex="0" onclick="abrirOSAgenda(' + i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();abrirOSAgenda(' + i + ')}">'
+        + '<div class="os-top"><span class="os-num">' + esc(a.numero_os) + '</span>' + badge(a.status) + '</div>'
+        + '<div class="os-equip">' + esc(a.clientes ? a.clientes.nome : '—') + '</div>'
+        + '<div class="os-meta"><span><i class="ti ti-tool" aria-hidden="true"></i> ' + esc(eq) + '</span><span>' + esc(_TIPO_LBL[a.tipo_manutencao] || '') + '</span><span><i class="ti ti-clock" aria-hidden="true"></i> ' + esc(quando) + '</span></div>'
+        + '<div class="os-selos">' + _selo('prio-n', 'ti-flag', _PRIO[a.prioridade] || 'Normal') + selosOS(a, { semAgenda: true }) + '</div>' + acao + '</div>';
+    }
+    function abrirOSAgenda(i) { var a = (window._agData || [])[i]; if (!a) return; if (a.status === 'agendada') iniciarAgendada(a); else { currentOS = a; editarOS(a); } }
+    function iniciarAgendadaIdx(i) { var a = (window._agData || [])[i]; if (a) iniciarAgendada(a); }
+    function pegarAgIdx(i) { var a = (window._agData || [])[i]; if (a) pegarOS(a); }
+    function abrirFiltroAgenda() {
+      var o = [{ value: '', label: 'Todos' }, { value: '__sem', label: 'Fila geral (sem técnico)' }].concat((tecnicos || []).filter(function (t) { return t.ativo !== false; }).map(function (t) { return { value: t.id, label: t.nome }; }));
+      abrirPickerOpcoes('Filtrar por técnico', o, _agTec, function (v) { _agTec = v; renderAgenda(); }, false);
+    }
+
+    // ════════════════════════════════════════════════════════════
     // INDICADORES DO GESTOR (somente admin) — dados já existentes, funciona offline pelo cache
     // ════════════════════════════════════════════════════════════
     var _indUI = { periodo: '30', diasPend: 7 }, _indAcoes = [];
     var _IND_PER = [['7', '7 dias'], ['30', '30 dias'], ['90', '90 dias'], ['mes', 'Mês atual']];
-    var _IND_ST = [['concluido', 'Concluído', 'var(--green-600)'], ['em_andamento', 'Em andamento', 'var(--blue-600)'], ['pendente_peca', 'Aguard. peça', 'var(--amber-600)'], ['aguardando_aprovacao', 'Aguard. aprovação', 'var(--accent-600)'], ['rascunho', 'Rascunho', 'var(--border-strong)'], ['cancelada', 'Cancelada', 'var(--text-muted)']];
+    var _IND_ST = [['agendada', 'Agendada', 'var(--blue-600)'], ['concluido', 'Concluído', 'var(--green-600)'], ['em_andamento', 'Em andamento', 'var(--blue-600)'], ['pendente_peca', 'Aguard. peça', 'var(--amber-600)'], ['aguardando_aprovacao', 'Aguard. aprovação', 'var(--accent-600)'], ['rascunho', 'Rascunho', 'var(--border-strong)'], ['cancelada', 'Cancelada', 'var(--text-muted)']];
     var _IND_TP = [['corretiva', 'Corretiva', 'var(--red-600)'], ['preventiva', 'Preventiva', 'var(--green-600)'], ['emergencial', 'Emergencial', 'var(--accent-600)'], ['inspecao', 'Inspeção', 'var(--blue-600)']];
     function _minHora(s) { var m = /^(\d{1,2}):(\d{2})/.exec(String(s || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }
     function _fmtMin(m) { if (m == null) return '—'; var h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + 'h ' + (r < 10 ? '0' : '') + r + 'min' : r + 'min'; }
@@ -7089,9 +7562,13 @@
         var limite = _isoMenosDias(_indUI.diasPend);
         var pend = todos.filter(function (a) { return (a.status === 'pendente_peca' || a.status === 'aguardando_aprovacao') && a.data_atendimento && a.data_atendimento < limite; });
         var prev = eqs.filter(function (e) { return e.ativo !== false; }).map(function (e) { return { e: e, np: nivelPrev(e, horAtualEq(e)) }; }).filter(function (x) { return x.np && (x.np.nivel === 'vencida' || x.np.nivel === 'urgente'); }).sort(function (a, b) { return a.np.diff - b.np.diff; });
-        var kpi = function (n, rot, a) { return '<button type="button" class="ind-kpi" ' + (a != null ? 'data-a="' + a + '" aria-label="' + esc(rot + ': ' + n + '. Ver lista') + '"' : 'disabled aria-label="' + esc(rot + ': ' + n) + '"') + '><span class="n">' + esc(n) + '</span><span class="l">' + esc(rot) + '</span></button>'; };
+        var kpi = function (n, rot, a, sub) { return '<button type="button" class="ind-kpi" ' + (a != null ? 'data-a="' + a + '" aria-label="' + esc(rot + ': ' + n + '. Ver lista') + '"' : 'disabled aria-label="' + esc(rot + ': ' + n) + '"') + '><span class="n">' + esc(n) + '</span><span class="l">' + esc(rot) + '</span>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</button>'; };
         var concl = per.filter(function (a) { return a.status === 'concluido'; });
-        corpo.innerHTML = '<div class="ind-kpis">' + kpi(per.length, 'OS no período', acao(ids(per), 'OS no período')) + kpi(concl.length, 'Concluídas', acao(ids(concl), 'Concluídas')) + kpi(_fmtMin(tMedio), 'Tempo médio', null) + kpi(reab.length, 'Reabertas', acao(ids(reab), 'Reabertas')) + '</div>'
+        var atras = todos.filter(slaAtrasada);
+        var comPz = concl.filter(function (a) { return a.prazo_em; }), noPz = comPz.filter(function (a) { var s = slaInfo(a); return s && s.cls === 'ok'; });
+        var pctSla = comPz.length ? 'de ' + comPz.length + ' concluída' + (comPz.length > 1 ? 's' : '') + ' com prazo (' + Math.round(noPz.length * 100 / comPz.length) + '%)' : 'Nenhuma concluída com prazo';
+        var agHoje = todos.filter(function (a) { return a.status === 'agendada' && a.agendada_para && _dataLocalISO(a.agendada_para) === hoje; });
+        corpo.innerHTML = '<div class="ind-kpis">' + kpi(per.length, 'OS no período', acao(ids(per), 'OS no período')) + kpi(concl.length, 'Concluídas', acao(ids(concl), 'Concluídas')) + kpi(_fmtMin(tMedio), 'Tempo médio', null) + kpi(reab.length, 'Reabertas', acao(ids(reab), 'Reabertas')) + kpi(atras.length, 'OS atrasadas', acao(ids(atras), 'OS atrasadas')) + kpi(noPz.length, 'Concluídas no prazo', noPz.length ? acao(ids(noPz), 'Concluídas no prazo') : null, pctSla) + kpi(agHoje.length, 'Agendadas hoje', acao(ids(agHoje), 'Agendadas hoje')) + '</div>'
           + (tempos.length ? '<div class="fld-hint" style="margin:-4px 0 12px">Tempo médio: saída − chegada em ' + tempos.length + ' OS concluída' + (tempos.length > 1 ? 's' : '') + ' com os dois horários.</div>' : '')
           + barras('OS por status', porSt) + barras('OS por tipo', porTp) + barras('OS por técnico', porTec) + barras('Equipamentos com mais corretivas', porEq, 'Nenhuma corretiva no período.')
           + '<section class="fsec ind-sec" aria-label="Preventivas vencidas ou urgentes"><h2 class="fsec-t">Preventivas vencidas / urgentes</h2>'
