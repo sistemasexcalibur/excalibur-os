@@ -2490,6 +2490,29 @@
     .opc { font-weight: 400; color: var(--text-secondary) }
     .req { color: var(--red-600) }
     input[type="datetime-local"].inp { min-height: 48px }
+  
+    /* Rodada 10 */
+    .prev-faixa { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--radius); border: 1.5px solid var(--green-600); background: var(--green-100); color: var(--green-700); font-size: 14px; font-weight: 700; text-align: left; cursor: pointer }
+    .prev-faixa span { flex: 1; min-width: 0 }
+    .prev-faixa.venc { border-color: var(--red-600); background: var(--red-100); color: var(--red-600) }
+    .prev-faixa.breve { border-color: var(--amber-600); background: var(--amber-100); color: var(--amber-700) }
+    .prev-card { margin-bottom: 10px }
+    .prev-abrir { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 0; cursor: pointer }
+    .prev-mot { font-size: 14px; font-weight: 600; margin-top: 8px }
+    .prev-prox { font-size: 13px; color: var(--text-secondary); margin-top: 2px }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px }
+    .cal-tit { font-weight: 700; text-transform: none }.cal-tit::first-letter { text-transform: uppercase }
+    .cal-b { background: var(--surface-2); color: var(--text) }
+    .cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px }
+    .cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-secondary); padding: 4px 0 }
+    .cal-dia { min-height: 48px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; cursor: pointer }
+    .cal-dia.hoje { border-color: var(--accent-600); font-weight: 700 }
+    .cal-dia.sel { background: var(--accent-100); border-color: var(--accent-600) }
+    .cal-dots { display: flex; gap: 3px; min-height: 8px }
+    .cal-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50% }
+    .pd-vencida { background: var(--red-600) } .pd-breve { background: var(--amber-600) } .pd-em_dia { background: var(--green-600) }
+    .cal-leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-secondary); margin: 10px 0 }
+    .cal-leg span { display: inline-flex; align-items: center; gap: 4px }
   </style>
 </head>
 
@@ -2612,9 +2635,10 @@
             style="display:none;background:var(--green-100);border:1px solid var(--green-600);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12px;font-weight:500;color:var(--green-700);align-items:center">
           </div>
           <div id="minhas-pendentes" style="display:none;margin-bottom:8px"></div>
-          <div id="alertas-preventiva" style="display:none;margin-bottom:10px"></div>
+          
         </div>
       </div>
+      <div id="alertas-preventiva" style="display:none;margin-bottom:10px"></div>
       <!-- BUSCA E FILTROS -->
       <div class="busca-wrap">
         <i class="ti ti-search" aria-hidden="true"></i>
@@ -2880,14 +2904,21 @@
         <h2 class="fsec-t" id="fs-eq-man"><i class="ti ti-bell" aria-hidden="true"></i>Manutenção</h2>
         <div class="field"><label class="lbl" for="eq-horim">Horímetro atual (h)</label><input class="inp num"
             id="eq-horim" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="Ex: 4520"></div>
+        <div id="eq-prev-novo">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="field"><label class="lbl" for="eq-prev-dias">A cada (dias)</label><input class="inp" id="eq-prev-dias" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 90"></div>
+            <div class="field"><label class="lbl" for="eq-prev-ult-horas">Última preventiva (h)</label><input class="inp num" id="eq-prev-ult-horas" type="text" inputmode="decimal" placeholder="Ex.: 4500"></div>
+          </div>
+          <div class="field"><label class="lbl" for="eq-prev-ult-data">Última preventiva (data)</label><input class="inp" id="eq-prev-ult-data" type="date"></div>
+          <div class="field"><label class="lbl" for="eq-prev-data">Próxima preventiva (data)</label><input class="inp" id="eq-prev-data" type="date"><div class="fld-hint">Calculada: última data + intervalo em dias. Você pode ajustar. Vence pelo que vier primeiro: horas ou data.</div></div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <div class="field"><label class="lbl" for="eq-prev-cada">Preventiva a cada (h)</label><input class="inp"
               id="eq-prev-cada" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Ex: 250"></div>
           <div class="field"><label class="lbl" for="eq-prev-horas">Próxima preventiva (h)</label><input class="inp"
               id="eq-prev-horas" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Ex: 4750"></div>
         </div>
-        <div class="fld-hint" style="margin-top:-4px">Com o horímetro e o intervalo, a próxima preventiva é calculada
-          sozinha (você pode ajustar). O alerta dispara quando uma OS registrar horímetro acima dela.</div>
+        <div class="fld-hint" style="margin-top:-4px">A preventiva vence pelo que ocorrer primeiro: as horas do equipamento ou a data. Preencha um ou os dois.</div>
       </section>
     </div>
     <div class="form-foot">
@@ -3008,7 +3039,7 @@
     <div class="hdr">
       <button class="hdr-icon-btn" onclick="showDash()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
       <div class="hdr-title" id="agenda-titulo">Agenda</div>
-      <span style="width:48px;flex-shrink:0"></span>
+      <button class="hdr-icon-btn" id="btn-prev-agenda" onclick="showPreventivas()" aria-label="Preventivas" title="Preventivas"><i class="ti ti-calendar-stats"></i></button>
     </div>
     <div style="padding:16px;padding-bottom:calc(200px + env(safe-area-inset-bottom, 0px))">
       <button type="button" id="btn-agendar-os" class="btn btn-p" style="width:100%;min-height:48px;margin-bottom:12px" onclick="showAgendar()"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Agendar OS</button>
@@ -3018,6 +3049,24 @@
     <div class="bnav">
       <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
       <button class="bnav-btn active" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
+      <button class="bnav-btn" onclick="showCadastros('clientes')"><i class="ti ti-database"></i>Cadastros</button>
+    </div>
+  </div>
+
+  <!-- PREVENTIVAS -->
+  <div id="scr-prev" class="screen" style="padding-top:60px">
+    <div class="hdr">
+      <button class="hdr-icon-btn" onclick="showDash()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <div class="hdr-title">Preventivas</div>
+      <span style="width:48px;flex-shrink:0"></span>
+    </div>
+    <div style="padding:16px;padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))">
+      <div id="prev-controles"></div>
+      <div id="prev-corpo" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <div class="bnav">
+      <button class="bnav-btn" onclick="showDash()"><i class="ti ti-clipboard-list"></i>Atendimentos</button>
+      <button class="bnav-btn" onclick="showAgenda()"><i class="ti ti-calendar-event"></i><span class="lbl-agenda">Agenda</span></button>
       <button class="bnav-btn" onclick="showCadastros('clientes')"><i class="ti ti-database"></i>Cadastros</button>
     </div>
   </div>
@@ -3775,6 +3824,7 @@
         document.body.appendChild(ov);
         requestAnimationFrame(function () { ov.classList.add('show'); });
         var inp = ov.querySelector('#modal-campo-inp');
+        if (o.valor != null && o.valor !== '') inp.value = o.valor;
         setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
         function fim(v) { ov.remove(); resolve(v); }
         ov.querySelector('#modal-campo-ok').onclick = function () { fim(inp.value); };
@@ -3928,6 +3978,17 @@
       return pkg.atendimento;
     }
     // Eleva horimetro_atual do equipamento quando a OS concluída tem horímetro maior (filtro no servidor: nunca reduz)
+    function prevPatch(pp) {
+      var p = {}; if (!pp) return p;
+      if (pp.valor != null) p.preventiva_proxima_horas = pp.valor;
+      if (pp.extra) Object.assign(p, pp.extra);
+      return p;
+    }
+    // Equipamento completo (a coluna nova só existe se a migração 006 já foi aplicada): online, senão cache
+    async function eqCompleto(id) {
+      try { var r = await sbGet('equipamentos', '?select=*&id=eq.' + encodeURIComponent(id)); var e = (r || []).filter(function (x) { return x.id == id; })[0]; if (e) return e; } catch (x) { }
+      try { var tb = await cacheGet('tb:equipamentos'); return (tb || []).filter(function (x) { return x.id == id; })[0] || null; } catch (x) { return null; }
+    }
     async function atualizarHorimetroEq(eqId, horStr) {
       var h = parseHorimetro(horStr);
       if (!eqId || h === null || !(h >= 0)) return;
@@ -3991,7 +4052,7 @@
             if (pkg.fotos) { for (var j = 0; j < pkg.fotos.length; j++) { var f = pkg.fotos[j]; if (!f.isExisting) { var u2 = await enviarFotoStorage(at.id, f, j); await sbPost('fotos', { atendimento_id: at.id, url: u2, legenda: f.legenda, tipo: f.tipo, ordem: j }); } } }
           }
           if (pkg.preventivaProx && pkg.preventivaProx.equipamento_id) {
-            try { await sbPatch('equipamentos', pkg.preventivaProx.equipamento_id, { preventiva_proxima_horas: pkg.preventivaProx.valor }); } catch (e3) { console.warn('[sync prev]', e3.message); }
+            try { var _pq = prevPatch(pkg.preventivaProx); if (Object.keys(_pq).length) await sbPatch('equipamentos', pkg.preventivaProx.equipamento_id, _pq); } catch (e3) { console.warn('[sync prev]', e3.message); }
           }
           if (pkg.atendimento && pkg.atendimento.status === 'concluido') await atualizarHorimetroEq(pkg.atendimento.equipamento_id, pkg.atendimento.horimetro_hodometro);
           await filaDelete(pkg.id); ok++;
@@ -4055,7 +4116,7 @@
       var extra = show ? 40 : 0;
       document.documentElement.style.setProperty('--stk-top', 'calc(' + (60 + extra) + 'px + env(safe-area-inset-top,0px))');
       try { atualizarResumo(); } catch (e) { }
-      ['scr-dash', 'scr-cadastros', 'scr-form-cli', 'scr-form-eq', 'scr-form-tec', 'scr-historico', 'scr-ficha-cli', 'scr-ficha-eq', 'scr-ficha-tec', 'scr-indicadores', 'scr-agenda', 'scr-agendar'].forEach(function (id) {
+      ['scr-dash', 'scr-cadastros', 'scr-form-cli', 'scr-form-eq', 'scr-form-tec', 'scr-historico', 'scr-ficha-cli', 'scr-ficha-eq', 'scr-ficha-tec', 'scr-indicadores', 'scr-agenda', 'scr-agendar', 'scr-prev'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.style.setProperty('padding-top', 'calc(' + (60 + extra) + 'px + env(safe-area-inset-top,0px))', 'important');
       });
@@ -4343,72 +4404,6 @@
         window._alertasN = (sc && sc.style.display !== 'none') ? (window._alertas || []).length : 0; atualizarResumo();
       }
     }
-    async function _verificarPreventivasInt() {
-      var secao = document.getElementById('alertas-preventiva');
-      if (!secao) return;
-      try {
-        var eqs = await sbGet('equipamentos', '?select=id,tipo,marca,modelo,cliente_id,preventiva_proxima_horas,clientes(nome)&preventiva_proxima_horas=not.is.null&order=tipo');
-        if (!eqs.length) { secao.style.display = 'none'; return; }
-        var alertas = [];
-        for (var i = 0; i < eqs.length; i++) {
-          var eq = eqs[i];
-          var limiar = parseInt(eq.preventiva_proxima_horas);
-          if (!limiar) continue;
-          var oss = await sbGet('atendimentos', '?select=horimetro_hodometro&equipamento_id=eq.' + encodeURIComponent(eq.id) + '&horimetro_hodometro=not.is.null&order=data_atendimento.desc&limit=1');
-          if (!oss.length) continue;
-          var hAtual = parseHorimetro(oss[0].horimetro_hodometro);
-          if (hAtual === null) continue;
-          var diff = limiar - hAtual;
-          var nivel = diff <= 0 ? 'vencida' : diff <= 50 ? 'urgente' : diff <= 150 ? 'atencao' : null;
-          if (nivel) alertas.push({ eq: eq, hAtual: hAtual, limiar: limiar, diff: diff, nivel: nivel });
-        }
-        if (!alertas.length) { secao.style.display = 'none'; return; }
-        var cmap = {
-          vencida: { bg: 'var(--red-100)', borda: 'var(--red-600)', txt: 'var(--red-600)', ic: 'ti-alert-circle', la: 'Vencida' },
-          urgente: { bg: 'var(--accent-100)', borda: 'var(--accent-600)', txt: 'var(--accent-600)', ic: 'ti-alert-triangle', la: 'Urgente' },
-          atencao: { bg: 'var(--amber-100)', borda: 'var(--amber-600)', txt: 'var(--amber-700)', ic: 'ti-clock', la: 'Atenção' }
-        };
-        window._alertas = alertas;
-        var html = '<div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">'
-          + '<i class="ti ti-bell" style="margin-right:4px;color:var(--accent-text)"></i>Alertas de Preventiva (' + alertas.length + ')</div>';
-        alertas.forEach(function (a, i) {
-          var c = cmap[a.nivel];
-          var nome = a.eq.tipo + ' ' + a.eq.marca + ' ' + a.eq.modelo;
-          var cli = a.eq.clientes ? a.eq.clientes.nome : '';
-          var diffTxt = a.diff <= 0 ? (fmtNum(Math.abs(Math.round(a.diff))) + ' h vencida') : (fmtNum(Math.round(a.diff)) + ' h restantes');
-          html += '<div class="card alerta-item" data-idx="' + i + '" style="margin-bottom:6px;padding:8px 12px;cursor:pointer;'
-            + 'background:' + c.bg + ';border:1px solid ' + c.borda + '">'
-            + '<div style="display:flex;justify-content:space-between;align-items:center">'
-            + '<div style="display:flex;align-items:center;gap:8px">'
-            + '<i class="ti ' + c.ic + '" style="font-size:20px;color:' + c.txt + '"></i>'
-            + '<div><div style="font-size:12px;font-weight:700;color:' + c.txt + '">Preventiva ' + c.la + '</div>'
-            + '<div style="font-size:14px;font-weight:600;color:var(--text)">' + esc(nome) + '</div>'
-            + (cli ? '<div style="font-size:12px;color:var(--text-secondary)">' + esc(cli) + '</div>' : '')
-            + '</div></div>'
-            + '<div style="text-align:right">'
-            + '<div style="font-size:13px;font-weight:700;color:' + c.txt + '">' + diffTxt + '</div>'
-            + '<div style="font-size:12px;color:var(--text-muted)">' + fmtNum(a.hAtual) + ' h / ' + fmtNum(a.limiar) + ' h</div>'
-            + '</div></div>'
-            + '<div class="alerta-acoes"><button type="button" class="btn btn-p btn-abrir-os" data-idx="' + i + '" style="flex:1"><i class="ti ti-plus" aria-hidden="true"></i> Abrir OS</button></div></div>';
-        });
-        secao.innerHTML = html;
-        secao.style.display = 'block';
-        // addEventListener sem inline onclick (resolve conflito de aspas)
-        secao.querySelectorAll('.btn-abrir-os').forEach(function (bt) {
-          bt.addEventListener('click', function (ev) { ev.stopPropagation(); abrirOSPreventiva(+this.dataset.idx); });
-        });
-        secao.querySelectorAll('.alerta-item').forEach(function (el) {
-          el.addEventListener('click', function () {
-            var a = window._alertas[+this.dataset.idx];
-            if (a) showHistorico(a.eq.id, a.eq.tipo + ' ' + a.eq.marca + ' ' + a.eq.modelo, (a.eq.clientes ? a.eq.clientes.nome : ''));
-          });
-        });
-      } catch (e) {
-        console.warn('[preventivas]', e.message);
-        secao.style.display = 'none';
-      }
-    }
-
     // ════════════════════════════════════════════════════════════
     // AUTO-REFRESH DO DASHBOARD (2 minutos)
     // ════════════════════════════════════════════════════════════
@@ -5312,11 +5307,11 @@
     }
     function cardEquipamento(e) {
       var inativo = e.ativo === false, nome = nomeEq(e), cli = nomeCliDoEq(e), cn = window._cnt || {};
-      var h = horAtualEq(e), np = nivelPrev(e, h), no = (cn.osEq || {})[e.id] || 0;
+      var h = horAtualEq(e), pinfo = preventivaInfo(e, hojeISO(), h), no = (cn.osEq || {})[e.id] || 0;
       var t2 = [cli || 'Sem cliente vinculado', e.numero_serie ? 'Série ' + e.numero_serie : ''].filter(Boolean).join(' · ');
-      var t3 = [h != null ? fmtH(h) : '', e.preventiva_proxima_horas ? 'prev. ' + fmtH(e.preventiva_proxima_horas) : '', no ? plural(no, 'OS aberta', 'OS abertas').replace(/ /g, '\u00a0') : ''].filter(Boolean).join(' · ') || [e.placa ? 'Placa ' + e.placa : '', e.patrimonio ? 'Patr. ' + e.patrimonio : '', e.ano_fabricacao ? 'Ano ' + e.ano_fabricacao : ''].filter(Boolean).join(' · ');
-      var map = { vencida: ['err', 'Vencida'], urgente: ['acc', 'Urgente'], atencao: ['warn', 'Atenção'], ok: ['ok', 'Em dia'] };
-      var ch = (inativo ? chipHtml('', '', 'Inativo') : '') + (np ? chipHtml(map[np.nivel][0], 'ti-bell', map[np.nivel][1], 'Preventiva: ' + map[np.nivel][1]) : '');
+      var t3 = [h != null ? fmtH(h) : '', pinfo.estado !== 'sem' ? 'prev. ' + proximaPrevTxt(pinfo) : '', no ? plural(no, 'OS aberta', 'OS abertas').replace(/ /g, '\u00a0') : ''].filter(Boolean).join(' · ') || [e.placa ? 'Placa ' + e.placa : '', e.patrimonio ? 'Patr. ' + e.patrimonio : '', e.ano_fabricacao ? 'Ano ' + e.ano_fabricacao : ''].filter(Boolean).join(' · ');
+      var pe = _PREVE[pinfo.estado];
+      var ch = (inativo ? chipHtml('', '', 'Inativo') : '') + (pinfo.estado !== 'sem' ? chipHtml(pe.chip, pe.ic, pe.rot, 'Preventiva: ' + pinfo.motivo) : '');
       return '<div class="card cad-card cad-row' + (inativo ? ' inativo' : '') + '" data-eid="' + esc(e.id) + '" role="button" tabindex="0" aria-label="Abrir ficha de ' + esc(nome) + '">'
         + '<div class="av" aria-hidden="true"><i class="ti ti-backhoe"></i></div>'
         + '<div class="tx"><div class="t1">' + esc(nome) + '</div><div class="t2">' + esc(t2) + '</div>' + ((ch || t3) ? '<div class="t3">' + ch + (t3 ? '<span class="tt">' + esc(t3) + '</span>' : '') + '</div>' : '') + '</div>' + botaoMais(nome) + '</div>';
@@ -5349,7 +5344,7 @@
           if (ui.chip === 'inativos') { if (!inativo) return false; }
           else if (inativo) return false;
           if (ui.chip === 'sem_cliente' && x.cliente_id) return false;
-          if (ui.chip === 'vencida') { var np = nivelPrev(x, horAtualEq(x)); if (!np || np.nivel !== 'vencida') return false; }
+          if (ui.chip === 'vencida') { if (preventivaInfo(x, hojeISO()).estado !== 'vencida') return false; }
         }
         if (!q) return true;
         var campos = tab === 'clientes' ? [x.nome, x.cnpj_cpf, x.cidade, x.telefone, x.email] : tab === 'tecnicos' ? [x.nome, x.email, x.telefone, rotuloPapel(x.papel)] : [x.tipo, x.marca, x.modelo, x.numero_serie, x.placa, x.patrimonio, nomeCliDoEq(x)];
@@ -5728,7 +5723,10 @@
       var v = function (id, val) { var el = document.getElementById(id); if (el) el.value = val == null ? '' : val; };
       v('eq-tipo', eq && eq.tipo); v('eq-marca', eq && eq.marca); v('eq-modelo', eq && eq.modelo);
       v('eq-serie', eq && eq.numero_serie); v('eq-ano', eq && eq.ano_fabricacao); v('eq-placa', eq && eq.placa);
-      v('eq-patr', eq && eq.patrimonio); v('eq-horim', eq && eq.horimetro_atual); v('eq-prev-horas', eq && eq.preventiva_proxima_horas); v('eq-prev-cada', '');
+      v('eq-patr', eq && eq.patrimonio); v('eq-horim', eq && eq.horimetro_atual); v('eq-prev-horas', eq && eq.preventiva_proxima_horas); v('eq-prev-cada', eq && eq.preventiva_intervalo_horas);
+      v('eq-prev-dias', eq && eq.preventiva_intervalo_dias); v('eq-prev-ult-horas', eq && eq.preventiva_ultima_horas); v('eq-prev-ult-data', eq && _isoOk(eq.preventiva_ultima_data)); v('eq-prev-data', eq && _isoOk(eq.preventiva_proxima_data));
+      var _pn = document.getElementById('eq-prev-novo'); if (_pn) { var _l = window._eqData || [], _det = eq ? ('preventiva_intervalo_horas' in eq) : (_l.length ? ('preventiva_intervalo_horas' in _l[0]) : true); _pn.style.display = _det ? '' : 'none'; window._eqSchemaNovo = _det; }
+      var _pd = document.getElementById('eq-prev-data'); if (_pd) _pd._auto = null;
       var pp = document.getElementById('eq-prev-horas'); if (pp) pp._auto = null;
       var btn = document.getElementById('bse');
       if (btn) { btn.disabled = false; btn.innerHTML = eq ? '<i class="ti ti-check"></i> Salvar Alterações' : '<i class="ti ti-check"></i> Salvar Equipamento'; }
@@ -5771,6 +5769,11 @@
         if (!prox.value.trim() || prox.value === prox._auto) { prox.value = v; prox._auto = v; validarCampo(prox, false); atualizarBotaoForm(EQ_DEFS, 'bse'); }
       }
       cada.addEventListener('input', calc); hor.addEventListener('input', calc);
+      // próxima por horas a partir da última preventiva; próxima por data a partir da última data
+      var uh = document.getElementById('eq-prev-ult-horas'), ud = document.getElementById('eq-prev-ult-data'), dd = document.getElementById('eq-prev-dias'), pdt = document.getElementById('eq-prev-data');
+      function calcH2() { var c = parseInt(cada.value, 10), h = parseHorimetro(uh.value); if (!(c > 0) || h == null) return; var v = String(Math.round(h) + c); if (!prox.value.trim() || prox.value === prox._auto) { prox.value = v; prox._auto = v; } }
+      function calcD() { var n = parseInt(dd.value, 10), d = ud.value; if (!(n > 0) || !_isoOk(d)) return; var v = addDias(d, n); if (!pdt.value || pdt.value === pdt._auto) { pdt.value = v; pdt._auto = v; } }
+      if (uh && ud && dd && pdt) { uh.addEventListener('input', calcH2); cada.addEventListener('input', calcH2); ud.addEventListener('change', calcD); dd.addEventListener('input', calcD); }
     }
     async function editarEquipamento(eqOrId) {
       var eq = (eqOrId && typeof eqOrId === 'object') ? eqOrId : _eqById(eqOrId);
@@ -5794,6 +5797,15 @@
         preventiva_proxima_horas: prevVal ? parseInt(prevVal, 10) : null
       };
       colNova(dados, ed, 'patrimonio', document.getElementById('eq-patr').value.trim() || null);
+      if (window._eqSchemaNovo) {
+        var gv = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+        var _ih = parseInt(gv('eq-prev-cada'), 10), _id = parseInt(gv('eq-prev-dias'), 10), _uh = parseHorimetro(gv('eq-prev-ult-horas'));
+        colNova(dados, ed, 'preventiva_intervalo_horas', _ih > 0 ? _ih : null);
+        colNova(dados, ed, 'preventiva_intervalo_dias', _id > 0 ? _id : null);
+        colNova(dados, ed, 'preventiva_ultima_horas', _uh);
+        colNova(dados, ed, 'preventiva_ultima_data', _isoOk(gv('eq-prev-ult-data')));
+        colNova(dados, ed, 'preventiva_proxima_data', _isoOk(gv('eq-prev-data')));
+      }
       colNova(dados, ed, 'horimetro_atual', horVal ? parseHorimetro(horVal) : null);
       try {
         var dup = await acharDupEq(dados.marca, dados.numero_serie, ed && ed.id);
@@ -6010,11 +6022,13 @@
         var hEq = eq.horimetro_atual == null || !isFinite(Number(eq.horimetro_atual)) ? null : Number(eq.horimetro_atual), h = (hEq == null && hOS == null) ? null : Math.max(hEq == null ? -Infinity : hEq, hOS == null ? -Infinity : hOS);
         var np = nivelPrev(eq, h), cor = np && _PREV_COR[np.nivel];
         var nome = nomeEq(eq), inativo = eq.ativo === false, adm = isAdmin(), cliNome = cli ? cli.nome : (eq.clientes ? eq.clientes.nome : '');
-        var prevHtml = eq.preventiva_proxima_horas
-          ? '<div class="prev-box" style="background:' + (cor ? cor.bg : 'var(--surface-2)') + ';border-color:' + (cor ? cor.bd : 'var(--border-strong)') + '"><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:' + (cor ? cor.tx : 'var(--text-muted)') + '"><i class="ti ti-bell"></i> Preventiva' + (cor ? ' · ' + cor.lb : '') + '</div>'
-            + '<div style="font-size:18px;font-weight:700;color:var(--text)">' + esc(fmtH(eq.preventiva_proxima_horas)) + '</div>'
-            + '<div style="font-size:13px;color:var(--text-secondary)">' + (np ? (np.diff <= 0 ? esc(fmtH(Math.abs(Math.round(np.diff)))) + ' vencida' : esc(fmtH(Math.round(np.diff))) + ' restantes') + ' · horímetro ' + esc(fmtH(h)) : 'Sem horímetro registrado para comparar') + '</div></div>'
-          : '<div class="ficha-vazio">Sem preventiva programada.</div>';
+        var pinfo = preventivaInfo(eq, hojeISO(), h), ec = _PREVE[pinfo.estado];
+        var prevHtml = pinfo.estado === 'sem' ? '<div class="ficha-vazio">Sem preventiva programada.</div>'
+          : '<div class="prev-box" style="background:var(--surface-2)"><div style="margin-bottom:8px">' + seloPrev(pinfo) + '</div>'
+          + '<div style="font-size:14px;font-weight:600;color:var(--text)">' + esc(pinfo.motivo) + '</div>'
+          + '<div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Próxima: ' + esc(proximaPrevTxt(pinfo)) + (h != null ? ' · horímetro ' + esc(fmtH(h)) : ' · sem horímetro registrado') + '</div>'
+          + ((eq.preventiva_intervalo_horas || eq.preventiva_intervalo_dias) ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px">A cada ' + [eq.preventiva_intervalo_horas ? fmtH(eq.preventiva_intervalo_horas) : '', eq.preventiva_intervalo_dias ? _pl(Number(eq.preventiva_intervalo_dias), 'dia', 'dias') : ''].filter(Boolean).join(' ou ') + (_isoOk(eq.preventiva_ultima_data) ? ' · última em ' + esc(formatarDataBR(_isoOk(eq.preventiva_ultima_data))) : '') + '</div>' : '') + '</div>';
+        prevHtml += '<button type="button" class="btn btn-s" id="fe-prev-os" style="width:100%;margin-top:8px"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Criar OS preventiva</button>';
         var url = urlFichaEq(eq.id);
         var htm = '<div class="card ficha-topo"><div style="display:flex;align-items:center;gap:12px"><div class="ficha-av"><i class="ti ti-backhoe" aria-hidden="true"></i></div>'
           + '<div style="min-width:0;flex:1"><div style="font-size:18px;font-weight:700;color:var(--text)">' + esc(nome) + (inativo ? ' <span class="tag-inativo">Inativo</span>' : '') + '</div>'
@@ -6038,6 +6052,7 @@
         ligarOSDaFicha(body, oss);
         var bc = document.getElementById('fe-cli'); if (bc) bc.addEventListener('click', function () { abrirFichaCli(eq.cliente_id, function () { abrirFichaEq(id, voltar); }); });
         document.getElementById('fe-nova').addEventListener('click', function () { novaOSPara(eq.cliente_id || '', eq.id); });
+        var bpo = document.getElementById('fe-prev-os'); if (bpo) bpo.addEventListener('click', function () { criarOSPreventiva(eq.id); });
         document.getElementById('fe-share').addEventListener('click', compartilharEq);
         document.getElementById('fe-print').addEventListener('click', imprimirEtiqueta);
         var bh = document.getElementById('fe-hist'); if (bh) bh.addEventListener('click', function () { showHistorico(eq.id, nome, cliNome); });
@@ -6152,7 +6167,6 @@
     function atualizarResumo() {
       var f = document.getElementById('faixa-resumo'), ch = document.getElementById('resumo-chips'); if (!f || !ch) return;
       var nA = window._alertasN || 0, nM = window._minhasN || 0, ts = window._cacheTs, p = [];
-      if (nA) p.push('<span class="rchip rchip-prev"><i class="ti ti-bell" aria-hidden="true"></i>' + nA + ' preventiva' + (nA > 1 ? 's' : '') + '</span>');
       if (nM) p.push('<span class="rchip rchip-os"><i class="ti ti-bell-ringing" aria-hidden="true"></i>' + nM + ' em aberto</span>');
       if (ts) {
         var offl = !navigator.onLine, velho = window._cacheAt && (Date.now() - window._cacheAt > 86400000);
@@ -6902,12 +6916,23 @@
       }
       var prevProx = null;
       if (formData.status === 'concluido' && formData.tipo_manutencao === 'preventiva' && formData.equipamento_id) {
-        var _hA = parseHorimetro(formData.horimetro_hodometro);
+        var _eqc = await eqCompleto(formData.equipamento_id), _novo = !!(_eqc && 'preventiva_intervalo_horas' in _eqc);
+        var _hA = parseHorimetro(formData.horimetro_hodometro); if (_hA === null && _eqc) _hA = horAtualEq(_eqc);
+        var _iH = _novo ? Number(_eqc.preventiva_intervalo_horas) || 0 : 0, _iD = _novo ? Number(_eqc.preventiva_intervalo_dias) || 0 : 0;
+        var _valor = null;
         if (_hA !== null) {
-          var _hs = await modalCampo({ tipo: 'number', titulo: 'Próxima preventiva', msg: 'Próxima preventiva em quantas horas?\nHorímetro atual: ' + _hA + 'h', placeholder: 'Ex.: 250', ok: 'Agendar', pular: 'Pular' });
+          var _hs = await modalCampo({ tipo: 'number', titulo: 'Próxima preventiva', msg: 'Próxima preventiva em quantas horas?\nHorímetro atual: ' + _hA + 'h' + (_iH ? '\nIntervalo cadastrado: ' + _iH + ' h' : ''), placeholder: 'Ex.: 250', valor: _iH ? String(_iH) : '', ok: 'Agendar', pular: 'Pular' });
           var _n = parseFloat(String(_hs || '').replace(',', '.'));
-          if (_n > 0) prevProx = { equipamento_id: formData.equipamento_id, valor: Math.round(_hA + _n) };
+          if (_n > 0) _valor = Math.round(_hA + _n); else if (_hs === null && _iH > 0) _valor = Math.round(_hA + _iH);
         }
+        var _extra = null;
+        if (_novo) {
+          var _ud = _isoOk(formData.data_atendimento) || hojeISO();
+          _extra = { preventiva_ultima_data: _ud };
+          if (_hA !== null) _extra.preventiva_ultima_horas = _hA;
+          if (_iD > 0) _extra.preventiva_proxima_data = addDias(_ud, _iD);
+        }
+        if (_valor !== null || _extra) prevProx = { equipamento_id: formData.equipamento_id, valor: _valor, extra: _extra };
       }
       var btn = document.getElementById('btn-save'); btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> Salvando...';
       var sigTec = getSignature('canvas-tec'), sigCli = getSignature('canvas-cli');
@@ -6955,7 +6980,7 @@
           if (rascLocalId && String(rascLocalId).startsWith('RASC_')) await cacheDel('rascunho:' + rascLocalId);
           atObj = at;
         }
-        if (prevProx) { try { await sbPatch('equipamentos', prevProx.equipamento_id, { preventiva_proxima_horas: prevProx.valor }); } catch (ep) { console.warn('[preventiva]', ep.message); } }
+        if (prevProx) { try { var _pp = prevPatch(prevProx); if (Object.keys(_pp).length) await sbPatch('equipamentos', prevProx.equipamento_id, _pp); } catch (ep) { console.warn('[preventiva]', ep.message); } }
         if (dados.status === 'concluido') await atualizarHorimetroEq(dados.equipamento_id, dados.horimetro_hodometro);
         if (atObj.id) await cacheDel('rascunho:' + atObj.id);
         await limparAutoSave();
@@ -7379,11 +7404,17 @@
     }
     // ── Agendar OS (sem relatório) ──
     var _ag = {};
-    async function showAgendar() {
+    async function showAgendar(pre) {
       pararAutoRefresh();
       _ag = { cliente_id: '', equipamento_id: '', tecnico_id: (!isAdmin() && tecnicoIdSessao()) || null, tipo_manutencao: 'corretiva', agendada_para: null, prazo_em: prazoSugerido('corretiva'), _prazoAuto: true, prioridade: 'normal', local_atendimento: '', problema_relatado: '' };
       try { [tecnicos, clientes] = await Promise.all([sbGet('tecnicos', '?select=id,nome,ativo&order=nome'), sbGet('clientes', '?select=id,nome,ativo&order=nome')]); } catch (e) { }
       equipamentos = [];
+      if (pre && typeof pre === 'object' && pre.equipamento_id !== undefined) {
+        _ag.cliente_id = pre.cliente_id || ''; _ag.equipamento_id = pre.equipamento_id || ''; _ag.tipo_manutencao = pre.tipo || 'preventiva';
+        _ag.prazo_em = pre.pD ? new Date(pre.pD + 'T18:00:00').toISOString() : new Date(Date.now() + 7 * 86400000).toISOString(); _ag._prazoAuto = false;
+        if (!(clientes || []).some(function (c) { return c.id === _ag.cliente_id; }) && _ag.cliente_id) { var c0 = _cliById(_ag.cliente_id); clientes = (clientes || []).concat([{ id: _ag.cliente_id, nome: (c0 && c0.nome) || 'Cliente' }]); }
+        if (_ag.cliente_id) { try { equipamentos = await sbGet('equipamentos', '?select=id,tipo,marca,modelo,ativo&cliente_id=eq.' + encodeURIComponent(_ag.cliente_id) + '&order=tipo'); } catch (e) { equipamentos = []; } }
+      }
       showScreen('scr-agendar'); renderAgendar();
     }
     function renderAgendar() {
@@ -7504,6 +7535,161 @@
     }
 
     // ════════════════════════════════════════════════════════════
+    // PREVENTIVAS — vence pelo que vier primeiro (horas OU data)
+    // ════════════════════════════════════════════════════════════
+    function _isoOk(v) { return /^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : null; }
+    function _utcDia(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+    function diffDias(a, b) { return Math.round((_utcDia(a) - _utcDia(b)) / 86400000); }   // a - b em dias (sem fuso)
+    function addDias(iso, n) { var d = new Date(_utcDia(iso) + n * 86400000); return d.getUTCFullYear() + '-' + _p2(d.getUTCMonth() + 1) + '-' + _p2(d.getUTCDate()); }
+    function _pl(n, s, p) { return n + ' ' + (n === 1 ? s : p); }
+    var _PREVE = {
+      vencida: { rot: 'Vencida', ic: 'ti-alert-circle', chip: 'err', sel: 'atraso' },
+      breve: { rot: 'Vence em breve', ic: 'ti-clock', chip: 'warn', sel: 'vence' },
+      em_dia: { rot: 'Em dia', ic: 'ti-circle-check', chip: 'ok', sel: 'ok' },
+      sem: { rot: 'Sem preventiva', ic: 'ti-calendar-off', chip: '', sel: 'semtec' }
+    };
+    function preventivaInfo(eq, hoje, h) {
+      hoje = hoje || hojeISO(); eq = eq || {};
+      if (h === undefined) h = horAtualEq(eq);
+      var pH = Number(eq.preventiva_proxima_horas), pD = _isoOk(eq.preventiva_proxima_data), iH = Number(eq.preventiva_intervalo_horas) || 0;
+      var temH = isFinite(pH) && pH > 0 && eq.preventiva_proxima_horas != null;
+      var o = { estado: 'sem', motivo: 'Sem preventiva programada', pH: temH ? pH : null, pD: pD, h: h, faltaH: null, dias: null };
+      if (!temH && !pD) return o;
+      var venc = [], breve = [], ok = [];
+      if (temH && h != null) {
+        var f = pH - h; o.faltaH = f;
+        if (f <= 0) venc.push('Vencida por horas há ' + fmtNum(Math.round(-f)) + ' h');
+        else if (f <= Math.max(iH * 0.1, 20)) breve.push('Vence por horas: faltam ' + fmtNum(Math.round(f)) + ' h');
+        else ok.push('Faltam ' + fmtNum(Math.round(f)) + ' h');
+      }
+      if (pD) {
+        var d = diffDias(pD, hoje); o.dias = d;
+        if (d < 0) venc.push('Vencida por data há ' + _pl(-d, 'dia', 'dias'));
+        else if (d <= 15) breve.push(d === 0 ? 'Vence por data: hoje' : 'Vence por data: em ' + _pl(d, 'dia', 'dias'));
+        else ok.push('Próxima em ' + formatarDataBR(pD));
+      }
+      if (venc.length) { o.estado = 'vencida'; o.motivo = venc.join(' · '); }
+      else if (breve.length) { o.estado = 'breve'; o.motivo = breve.join(' · '); }
+      else { o.estado = 'em_dia'; o.motivo = ok.join(' · ') || 'Horímetro atual não informado'; }
+      return o;
+    }
+    function seloPrev(info) { var e = _PREVE[info.estado]; return '<span class="selo selo-' + e.sel + '"><i class="ti ' + e.ic + '" aria-hidden="true"></i>' + esc(e.rot) + '</span>'; }
+    function proximaPrevTxt(info) { var p = []; if (info.pH) p.push(fmtH(info.pH)); if (info.pD) p.push(formatarDataBR(info.pD)); return p.join(' · '); }
+    var _prevUI = { vista: 'lista', busca: '', cli: '', status: 'todos', y: 0, m: 0, dia: null };
+    async function carregarEqPrev() {
+      var eqs = []; try { eqs = await sbGet('equipamentos', '?select=*,clientes(nome)&order=tipo'); } catch (e) { eqs = []; }
+      try { await carregarHorimetros(); } catch (e) { }
+      return (eqs || []).filter(function (e) { return e.ativo !== false; });
+    }
+    async function _verificarPreventivasInt() {
+      var secao = document.getElementById('alertas-preventiva'); if (!secao) return;
+      var eqs = await carregarEqPrev(), hoje = hojeISO(), nV = 0, nB = 0, tem = 0, lista = [];
+      eqs.forEach(function (e) {
+        var i = preventivaInfo(e, hoje); if (i.estado === 'sem') return; tem++;
+        var venceLogo = i.estado === 'breve' && ((i.dias != null && i.dias <= 15) || (i.faltaH != null && i.faltaH <= Math.max((Number(e.preventiva_intervalo_horas) || 0) * 0.1, 20)));
+        if (i.estado === 'vencida') { nV++; lista.push({ eq: e, info: i }); } else if (venceLogo) { nB++; lista.push({ eq: e, info: i }); }
+      });
+      window._alertas = lista.map(function (x) { return { eq: x.eq, nivel: x.info.estado, info: x.info }; });
+      var txt = !tem ? 'Preventivas: ver calendário e lista' : (!nV && !nB) ? 'Preventivas em dia · ver calendário' : _pl(nV, 'preventiva vencida', 'preventivas vencidas') + ' · ' + nB + ' vence' + (nB === 1 ? '' : 'm') + ' em 15 dias';
+      secao.innerHTML = '<button type="button" id="btn-ver-prev" class="prev-faixa' + (nV ? ' venc' : nB ? ' breve' : '') + '" onclick="showPreventivas()"><i class="ti ' + (nV ? 'ti-alert-circle' : nB ? 'ti-clock' : 'ti-calendar-stats') + '" aria-hidden="true"></i><span>' + esc(txt) + '</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
+      secao.style.display = 'block';
+    }
+    async function showPreventivas(pre) {
+      pararAutoRefresh();
+      var n = new Date(); _prevUI = { vista: 'lista', busca: '', cli: '', status: 'todos', y: n.getFullYear(), m: n.getMonth(), dia: null };
+      if (pre && typeof pre === 'object' && pre.status) _prevUI.status = pre.status;
+      showScreen('scr-prev'); renderPrev();
+    }
+    function _prevGrupo(i) {
+      if (i.estado === 'vencida') return 'venc';
+      if (i.estado === 'sem') return null;
+      if (i.pD) return i.dias <= 30 ? 'trinta' : 'emdia';
+      return 'horas';
+    }
+    function _cardPrev(x) {
+      var e = x.e, i = x.i, nome = nomeEq(e), cli = e.clientes ? e.clientes.nome : '';
+      return '<div class="card prev-card" data-eid="' + esc(e.id) + '"><button type="button" class="prev-abrir" onclick="abrirPrevFicha(\'' + esc(e.id) + '\')" aria-label="Abrir ficha de ' + esc(nome) + '">'
+        + '<div class="os-top"><span class="os-num">' + esc(nome) + '</span>' + seloPrev(i.estado ? i : i) + '</div>'
+        + (cli ? '<div class="os-meta"><span><i class="ti ti-building" aria-hidden="true"></i> ' + esc(cli) + '</span></div>' : '')
+        + '<div class="prev-mot">' + esc(i.motivo) + '</div>'
+        + '<div class="prev-prox">Próxima: ' + esc(proximaPrevTxt(i) || '—') + '</div></button>'
+        + '<button type="button" class="btn btn-p ag-ini" onclick="criarOSPreventiva(\'' + esc(e.id) + '\')"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Criar OS preventiva</button></div>';
+    }
+    function abrirPrevFicha(id) { abrirFichaEq(id, function () { showPreventivas(); }); }
+    async function renderPrev() {
+      var corpo = document.getElementById('prev-corpo'), ctr = document.getElementById('prev-controles'); if (!corpo) return;
+      ctr.innerHTML = '<div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-label="Visão">'
+        + [['lista', 'Lista'], ['cal', 'Calendário']].map(function (p) { return '<button type="button" role="radio" aria-checked="' + (_prevUI.vista === p[0]) + '" class="seg-b' + (_prevUI.vista === p[0] ? ' on' : '') + '" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>'
+        + '<input class="inp" id="prev-busca" type="search" placeholder="Buscar equipamento ou cliente" aria-label="Buscar equipamento ou cliente" value="' + esc(_prevUI.busca) + '" style="margin-top:10px">'
+        + '<div class="chip-row" style="margin-top:8px"><button type="button" class="chip' + (_prevUI.cli ? ' filtrado' : '') + '" id="prev-fcli">Cliente: <span>' + esc(_prevUI.cli ? _prevUI.cliNome || 'Selecionado' : 'Todos') + '</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>'
+        + '<button type="button" class="chip' + (_prevUI.status !== 'todos' ? ' filtrado' : '') + '" id="prev-fst">Status: <span>' + esc({ todos: 'Todos', vencida: 'Vencida', venc30: 'Vencem em 30 dias', breve: 'Vence em breve', em_dia: 'Em dia' }[_prevUI.status] || 'Todos') + '</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button></div>';
+      ctr.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { _prevUI.vista = b.getAttribute('data-v'); _prevUI.dia = null; renderPrev(); }; });
+      var bq = document.getElementById('prev-busca'); bq.oninput = function () { _prevUI.busca = bq.value; clearTimeout(window._prevT); window._prevT = setTimeout(_prevCorpo, 150); };
+      document.getElementById('prev-fst').onclick = function () { abrirPickerOpcoes('Status da preventiva', [{ value: 'todos', label: 'Todos' }, { value: 'vencida', label: 'Vencida' }, { value: 'venc30', label: 'Vencem em 30 dias' }, { value: 'breve', label: 'Vence em breve' }, { value: 'em_dia', label: 'Em dia' }], _prevUI.status, function (v) { _prevUI.status = v; renderPrev(); }, false); };
+      document.getElementById('prev-fcli').onclick = function () {
+        var m = {}; (window._prevEqs || []).forEach(function (e) { if (e.cliente_id) m[e.cliente_id] = e.clientes ? e.clientes.nome : 'Cliente'; });
+        var o = [{ value: '', label: 'Todos' }].concat(Object.keys(m).map(function (k) { return { value: k, label: m[k] }; }).sort(function (a, b) { return a.label.localeCompare(b.label); }));
+        abrirPickerOpcoes('Cliente', o, _prevUI.cli, function (v) { _prevUI.cli = v; _prevUI.cliNome = (o.filter(function (x) { return x.value === v; })[0] || {}).label; renderPrev(); }, true);
+      };
+      corpo.innerHTML = _skelLista(3);
+      window._prevEqs = await carregarEqPrev();
+      _prevCorpo();
+    }
+    function _prevItens() {
+      var hoje = hojeISO(), q = normTxt(_prevUI.busca || '');
+      return (window._prevEqs || []).map(function (e) { return { e: e, i: preventivaInfo(e, hoje) }; }).filter(function (x) {
+        if (x.i.estado === 'sem') return false;
+        if (_prevUI.cli && x.e.cliente_id !== _prevUI.cli) return false;
+        var st = _prevUI.status, g = _prevGrupo(x.i);
+        if (st === 'vencida' && x.i.estado !== 'vencida') return false;
+        if (st === 'venc30' && g !== 'trinta') return false;
+        if (st === 'breve' && x.i.estado !== 'breve') return false;
+        if (st === 'em_dia' && x.i.estado !== 'em_dia') return false;
+        if (q && normTxt(nomeEq(x.e) + ' ' + (x.e.clientes ? x.e.clientes.nome : '') + ' ' + (x.e.numero_serie || '')).indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function _prevCorpo() {
+      var corpo = document.getElementById('prev-corpo'); if (!corpo) return;
+      var it = _prevItens(), html = '';
+      if (_prevUI.vista === 'cal') {
+        var y = _prevUI.y, m = _prevUI.m, primeiro = new Date(y, m, 1).getDay(), nd = new Date(y, m + 1, 0).getDate(), porDia = {}, semData = 0;
+        it.forEach(function (x) { if (!x.i.pD) { semData++; return; } var p = x.i.pD.split('-'); if (+p[0] === y && +p[1] - 1 === m) (porDia[+p[2]] = porDia[+p[2]] || []).push(x); });
+        var tit = new Date(y, m, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        html += '<div class="cal-nav"><button type="button" class="hdr-icon-btn cal-b" id="cal-ant" aria-label="Mês anterior"><i class="ti ti-chevron-left"></i></button><div class="cal-tit" aria-live="polite">' + esc(tit) + '</div><button type="button" class="hdr-icon-btn cal-b" id="cal-prox" aria-label="Próximo mês"><i class="ti ti-chevron-right"></i></button></div>';
+        html += '<div class="cal-grade" role="grid">' + ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(function (d) { return '<div class="cal-dow" aria-hidden="true">' + d + '</div>'; }).join('');
+        for (var b = 0; b < primeiro; b++) html += '<div></div>';
+        var hojeP = hojeISO().split('-');
+        for (var d = 1; d <= nd; d++) {
+          var l = porDia[d] || [], est = {}; l.forEach(function (x) { est[x.i.estado] = 1; });
+          var dots = ['vencida', 'breve', 'em_dia'].filter(function (k) { return est[k]; }).map(function (k) { return '<span class="cal-dot pd-' + k + '"></span>'; }).join('');
+          html += '<button type="button" class="cal-dia' + (_prevUI.dia === d ? ' sel' : '') + ((+hojeP[0] === y && +hojeP[1] - 1 === m && +hojeP[2] === d) ? ' hoje' : '') + '" data-d="' + d + '" aria-label="Dia ' + d + ': ' + (l.length ? _pl(l.length, 'preventiva', 'preventivas') : 'sem preventivas') + '"><span>' + d + '</span><span class="cal-dots">' + dots + '</span></button>';
+        }
+        html += '</div><div class="cal-leg"><span><i class="cal-dot pd-vencida"></i> Vencida</span><span><i class="cal-dot pd-breve"></i> Vence em breve</span><span><i class="cal-dot pd-em_dia"></i> Em dia</span></div>';
+        if (semData) html += '<div class="aviso-box"><i class="ti ti-info-circle" aria-hidden="true"></i><span>' + _pl(semData, 'preventiva é só por horas e não tem', 'preventivas são só por horas e não têm') + ' data: veja na Lista.</span></div>';
+        if (_prevUI.dia) { var ld = porDia[_prevUI.dia] || []; html += '<div class="dash-sec">Dia ' + _prevUI.dia + ' <span>' + ld.length + '</span></div>' + (ld.length ? ld.map(_cardPrev).join('') : '<div class="ficha-vazio">Nenhuma preventiva neste dia.</div>'); }
+        corpo.innerHTML = html;
+        document.getElementById('cal-ant').onclick = function () { _prevUI.m--; if (_prevUI.m < 0) { _prevUI.m = 11; _prevUI.y--; } _prevUI.dia = null; _prevCorpo(); };
+        document.getElementById('cal-prox').onclick = function () { _prevUI.m++; if (_prevUI.m > 11) { _prevUI.m = 0; _prevUI.y++; } _prevUI.dia = null; _prevCorpo(); };
+        corpo.querySelectorAll('.cal-dia').forEach(function (b2) { b2.onclick = function () { _prevUI.dia = +b2.getAttribute('data-d'); _prevCorpo(); }; });
+        return;
+      }
+      var G = { venc: [], trinta: [], emdia: [], horas: [] };
+      it.forEach(function (x) { var g = _prevGrupo(x.i); if (g) G[g].push(x); });
+      G.venc.sort(function (a, b) { return (a.i.dias == null ? 0 : a.i.dias) - (b.i.dias == null ? 0 : b.i.dias); });
+      ['trinta', 'emdia'].forEach(function (k) { G[k].sort(function (a, b) { return a.i.dias - b.i.dias; }); });
+      [['venc', 'Vencidas'], ['trinta', 'Vencem em 30 dias'], ['emdia', 'Em dia'], ['horas', 'Sem data / por horas']].forEach(function (p) {
+        if (G[p[0]].length) html += '<div class="dash-sec" data-sec="' + p[0] + '">' + p[1] + '<span>' + G[p[0]].length + '</span></div>' + G[p[0]].map(_cardPrev).join('');
+      });
+      corpo.innerHTML = html || '<div class="empty-state"><i class="ti ti-calendar-stats big" aria-hidden="true"></i><div class="t">Nenhuma preventiva encontrada</div><div class="fld-hint">Cadastre os intervalos de preventiva no equipamento (admin) para acompanhar os vencimentos.</div></div>';
+    }
+    async function criarOSPreventiva(eqId) {
+      var e = (window._prevEqs || []).filter(function (x) { return x.id === eqId; })[0] || _eqById(eqId) || (window._fichaEq && window._fichaEq.id === eqId ? window._fichaEq : null);
+      if (!e) { toast('Equipamento não encontrado', 'warning'); return; }
+      await showAgendar({ cliente_id: e.cliente_id || '', equipamento_id: e.id, tipo: 'preventiva', pD: _isoOk(e.preventiva_proxima_data) });
+    }
+
+    // ════════════════════════════════════════════════════════════
     // INDICADORES DO GESTOR (somente admin) — dados já existentes, funciona offline pelo cache
     // ════════════════════════════════════════════════════════════
     var _indUI = { periodo: '30', diasPend: 7 }, _indAcoes = [];
@@ -7561,14 +7747,17 @@
         var reab = per.filter(function (a) { return (a.total_reaberturas || 0) > 0 || a.reaberta_em; });
         var limite = _isoMenosDias(_indUI.diasPend);
         var pend = todos.filter(function (a) { return (a.status === 'pendente_peca' || a.status === 'aguardando_aprovacao') && a.data_atendimento && a.data_atendimento < limite; });
-        var prev = eqs.filter(function (e) { return e.ativo !== false; }).map(function (e) { return { e: e, np: nivelPrev(e, horAtualEq(e)) }; }).filter(function (x) { return x.np && (x.np.nivel === 'vencida' || x.np.nivel === 'urgente'); }).sort(function (a, b) { return a.np.diff - b.np.diff; });
+        var prevInfos = eqs.filter(function (e) { return e.ativo !== false; }).map(function (e) { var pi = preventivaInfo(e, hoje); return { e: e, pi: pi, np: { nivel: pi.estado === 'vencida' ? 'vencida' : 'urgente' } }; });
+        var prev = prevInfos.filter(function (x) { return x.pi.estado === 'vencida' || x.pi.estado === 'breve'; }).sort(function (a, b) { return (a.pi.dias == null ? 9999 : a.pi.dias) - (b.pi.dias == null ? 9999 : b.pi.dias); });
+        var nPV = prevInfos.filter(function (x) { return x.pi.estado === 'vencida'; }).length, nP30 = prevInfos.filter(function (x) { return _prevGrupo(x.pi) === 'trinta'; }).length;
+        var acaoPrev = function (st) { _indAcoes.push({ prev: st }); return _indAcoes.length - 1; };
         var kpi = function (n, rot, a, sub) { return '<button type="button" class="ind-kpi" ' + (a != null ? 'data-a="' + a + '" aria-label="' + esc(rot + ': ' + n + '. Ver lista') + '"' : 'disabled aria-label="' + esc(rot + ': ' + n) + '"') + '><span class="n">' + esc(n) + '</span><span class="l">' + esc(rot) + '</span>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</button>'; };
         var concl = per.filter(function (a) { return a.status === 'concluido'; });
         var atras = todos.filter(slaAtrasada);
         var comPz = concl.filter(function (a) { return a.prazo_em; }), noPz = comPz.filter(function (a) { var s = slaInfo(a); return s && s.cls === 'ok'; });
         var pctSla = comPz.length ? 'de ' + comPz.length + ' concluída' + (comPz.length > 1 ? 's' : '') + ' com prazo (' + Math.round(noPz.length * 100 / comPz.length) + '%)' : 'Nenhuma concluída com prazo';
         var agHoje = todos.filter(function (a) { return a.status === 'agendada' && a.agendada_para && _dataLocalISO(a.agendada_para) === hoje; });
-        corpo.innerHTML = '<div class="ind-kpis">' + kpi(per.length, 'OS no período', acao(ids(per), 'OS no período')) + kpi(concl.length, 'Concluídas', acao(ids(concl), 'Concluídas')) + kpi(_fmtMin(tMedio), 'Tempo médio', null) + kpi(reab.length, 'Reabertas', acao(ids(reab), 'Reabertas')) + kpi(atras.length, 'OS atrasadas', acao(ids(atras), 'OS atrasadas')) + kpi(noPz.length, 'Concluídas no prazo', noPz.length ? acao(ids(noPz), 'Concluídas no prazo') : null, pctSla) + kpi(agHoje.length, 'Agendadas hoje', acao(ids(agHoje), 'Agendadas hoje')) + '</div>'
+        corpo.innerHTML = '<div class="ind-kpis">' + kpi(per.length, 'OS no período', acao(ids(per), 'OS no período')) + kpi(concl.length, 'Concluídas', acao(ids(concl), 'Concluídas')) + kpi(_fmtMin(tMedio), 'Tempo médio', null) + kpi(reab.length, 'Reabertas', acao(ids(reab), 'Reabertas')) + kpi(atras.length, 'OS atrasadas', acao(ids(atras), 'OS atrasadas')) + kpi(noPz.length, 'Concluídas no prazo', noPz.length ? acao(ids(noPz), 'Concluídas no prazo') : null, pctSla) + kpi(agHoje.length, 'Agendadas hoje', acao(ids(agHoje), 'Agendadas hoje')) + kpi(nPV, 'Preventivas vencidas', acaoPrev('vencida')) + kpi(nP30, 'Vencem em 30 dias', acaoPrev('venc30')) + '</div>'
           + (tempos.length ? '<div class="fld-hint" style="margin:-4px 0 12px">Tempo médio: saída − chegada em ' + tempos.length + ' OS concluída' + (tempos.length > 1 ? 's' : '') + ' com os dois horários.</div>' : '')
           + barras('OS por status', porSt) + barras('OS por tipo', porTp) + barras('OS por técnico', porTec) + barras('Equipamentos com mais corretivas', porEq, 'Nenhuma corretiva no período.')
           + '<section class="fsec ind-sec" aria-label="Preventivas vencidas ou urgentes"><h2 class="fsec-t">Preventivas vencidas / urgentes</h2>'
@@ -7577,7 +7766,7 @@
           + '<div class="chip-row" role="group" aria-label="Dias parada">' + [3, 7, 15].map(function (d) { return '<button type="button" class="chip' + (_indUI.diasPend === d ? ' active' : '') + '" data-d="' + d + '" aria-pressed="' + (_indUI.diasPend === d) + '">' + d + ' dias</button>'; }).join('') + '</div>'
           + '<ul class="ind-lista"><li><button type="button" class="ind-row" ' + (pend.length ? 'data-a="' + acao(ids(pend), 'Paradas há mais de ' + _indUI.diasPend + ' dias') + '"' : 'disabled') + ' aria-label="' + esc(pend.length + ' OS paradas. Ver lista') + '"><span class="ind-l">OS paradas</span><span class="ind-bar" aria-hidden="true"><span style="width:' + (pend.length ? 100 : 0) + '%;background:var(--amber-600)"></span></span><span class="ind-n">' + pend.length + '</span></button></li></ul></section>'
           + '<div class="fld-hint">Dados ' + (navigator.onLine ? 'carregados agora' : 'do cache do aparelho (offline)') + '. Período: ' + esc(formatarDataBR(ini)) + ' a ' + esc(formatarDataBR(hoje)) + '.</div>';
-        corpo.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { var a = _indAcoes[+b.getAttribute('data-a')]; if (a) abrirListaOS(a.ids, a.tit); }); });
+        corpo.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { var a = _indAcoes[+b.getAttribute('data-a')]; if (a && a.prev) showPreventivas({ status: a.prev }); else if (a) abrirListaOS(a.ids, a.tit); }); });
         corpo.querySelectorAll('[data-eq]').forEach(function (b) { b.addEventListener('click', function () { abrirFichaEq(b.getAttribute('data-eq'), function () { showIndicadores(); }); }); });
         corpo.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { _indUI.diasPend = +b.getAttribute('data-d'); renderIndicadores(); }); });
       } catch (e) { corpo.innerHTML = '<div style="background:var(--red-100);border:1px solid var(--red-600);border-radius:10px;padding:14px;color:var(--red-600);font-size:13px">Erro: ' + esc(e.message) + '</div>'; }
