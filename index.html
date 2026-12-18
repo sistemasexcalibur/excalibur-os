@@ -3934,8 +3934,8 @@
           extras: ['equipamentos?select=*,clientes(nome)&order=tipo']
         },
         {
-          tb: 'atendimentos', url: '/atendimentos?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200',
-          extras: ['atendimentos?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200']
+          tb: 'atendimentos', url: '/atendimentos?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200',
+          extras: ['atendimentos?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200']
         },
       ];
       var results = await Promise.allSettled(tabelas.map(function (t) {
@@ -4509,7 +4509,7 @@
       var list = document.getElementById('historico-list');
       list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><i class="ti ti-loader" style="font-size:28px;display:block;margin-bottom:8px"></i>Carregando histórico...</div>';
       try {
-        var d = await sbGet('atendimentos', '?select=*,tecnicos(nome)&equipamento_id=eq.' + equipId + '&order=data_atendimento.desc');
+        var d = await sbGet('atendimentos', '?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome)&equipamento_id=eq.' + equipId + '&order=data_atendimento.desc');
         if (!d.length) {
           list.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted)">'
             + '<i class="ti ti-clipboard-list" style="font-size:48px;display:block;margin-bottom:12px;opacity:.3"></i>'
@@ -4657,7 +4657,7 @@
 
     async function _refreshSilencioso() {
       try {
-        var d = await sbGet('atendimentos', '?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
+        var d = await sbGet('atendimentos', '?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
         todosAtendimentos = d;
         var hj = hojeISO();
         atualizarStats(d);
@@ -5019,7 +5019,7 @@
       ['status', 'tipo', 'periodo'].forEach(function (f) { var s = document.getElementById('sel-' + f); if (s) s.value = 'todos'; });
       document.getElementById('dash-list').innerHTML = '<div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><span class="sr-only" style="position:absolute;left:-9999px">Carregando…</span>';
       try {
-        var d = await sbGet('atendimentos', '?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
+        var d = await sbGet('atendimentos', '?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
         todosAtendimentos = d;
         var hj = hojeISO();
         atualizarStats(d);
@@ -6208,7 +6208,7 @@
         if (!c) { body.innerHTML = '<div class="empty-state"><i class="ti ti-building-off big"></i><div class="t">Cliente não encontrado</div></div>'; return; }
         var enc = encodeURIComponent(id), eqs = [], oss = [];
         try { eqs = (await sbGet('equipamentos', '?select=*&cliente_id=eq.' + enc + '&order=tipo')).filter(function (x) { return x.cliente_id == id; }); } catch (e) { }
-        try { oss = (await sbGet('atendimentos', '?select=*,tecnicos(nome),equipamentos(tipo,marca,modelo)&cliente_id=eq.' + enc + '&order=data_atendimento.desc&limit=30')).filter(function (x) { return x.cliente_id == id; }); } catch (e) { }
+        try { oss = (await sbGet('atendimentos', '?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),equipamentos(tipo,marca,modelo)&cliente_id=eq.' + enc + '&order=data_atendimento.desc&limit=30')).filter(function (x) { return x.cliente_id == id; }); } catch (e) { }
         window._fichaCli = c; window._fichaCliEqs = eqs;
         var ftc = document.getElementById('fc-tit'); if (ftc) ftc.textContent = c.nome || 'Cliente';
         var abertas = oss.filter(_OS_ABERTA), ult = oss.filter(function (a) { return a.status === 'concluido'; })[0] || oss[0];
@@ -6258,7 +6258,7 @@
         var cli = eq.cliente_id ? _cliById(eq.cliente_id) : null;
         if (!cli && eq.cliente_id) { try { var lc = await sbGet('clientes', '?select=*&order=nome'); window._cliData = lc; cli = _cliById(eq.cliente_id); } catch (e) { } }
         var oss = [];
-        try { oss = (await sbGet('atendimentos', '?select=*,tecnicos(nome)&equipamento_id=eq.' + encodeURIComponent(id) + '&order=data_atendimento.desc')).filter(function (x) { return x.equipamento_id == id; }); } catch (e) { }
+        try { oss = (await sbGet('atendimentos', '?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome)&equipamento_id=eq.' + encodeURIComponent(id) + '&order=data_atendimento.desc')).filter(function (x) { return x.equipamento_id == id; }); } catch (e) { }
         window._fichaEq = eq;
         var fte = document.getElementById('fe-tit'); if (fte) fte.textContent = nomeEq(eq);
         var hOS = null; for (var i = 0; i < oss.length && hOS === null; i++) hOS = parseHorimetro(oss[i].horimetro_hodometro);
@@ -7734,7 +7734,7 @@
       corpo.innerHTML = _skelLista(3);
       var d = [];
       try {
-        d = await sbGet('atendimentos', '?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
+        d = await sbGet('atendimentos', '?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),clientes(nome),equipamentos(tipo,marca,modelo)&order=criado_em.desc&limit=200');
         var fila = await filaGetAll(); var ids = {}; d.forEach(function (a) { ids[a.id] = 1; });
         fila.forEach(function (p) { if (p && p.atendimento && p.atendimento.id && !ids[p.atendimento.id] && p.atendimento.status === 'agendada') d.push(p.atendimento); });
         d = d.map(function (a) { var p = (fila.filter(function (f) { return f && f.patchOS && f.updateId === a.id; })[0]); return p ? Object.assign({}, a, p.patch) : a; });
@@ -8210,7 +8210,7 @@
       var os = null;
       if (navigator.onLine) {
         try {
-          var r = await sbFetch(SB + '/rest/v1/atendimentos?select=*,tecnicos(nome),clientes(nome),equipamentos(tipo,marca,modelo)&id=eq.' + encodeURIComponent(id), { headers: avHdr() });
+          var r = await sbFetch(SB + '/rest/v1/atendimentos?select=*,tecnicos!atendimentos_tecnico_id_fkey(nome),clientes(nome),equipamentos(tipo,marca,modelo)&id=eq.' + encodeURIComponent(id), { headers: avHdr() });
           if (r.ok) { var d = await r.json(); os = d && d[0] || null; }
         } catch (e) { }
       }
